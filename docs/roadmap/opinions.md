@@ -16,6 +16,8 @@ You asked a real question: why not just use Google Tasks + Calendar + Quizlet + 
 
 ## On gamification — City dropped, palettes instead
 
+> **Replaced Dec 2026:** the city is back on the plan, see `city.md`. The reasoning below is kept for context.
+
 Dropping the City/skyline was the right call. A growth-metaphor page with custom art was high cost for a weak causal claim: **a fresher visual does not, by itself, make gamification more motivating.** The useful levers were always the boring ones — XP tied to real completions, a fixed external daily goal, brief same-session feedback, streak visibility on Rank — not a new metaphor.
 
 Unlockable **dark-only, quiet IDE-style, app-wide palettes** (manual equip, never auto-apply) are a sane replacement for the ambient Dashboard-background catalog: same "progress unlocks cosmetics" fantasy, far less production risk, and aligned with how students already think about editor themes. Constraints that matter: tokenized swaps only, subject colors stay independent, Dashboard does not become a theme gallery, ship default + ~3 unlocks before a long catalog.

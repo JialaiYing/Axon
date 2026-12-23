@@ -410,15 +410,16 @@ export function useObjectives() {
    * partial time if the timer was stopped early.
    */
   const logStudyTime = React.useCallback(
-    (id: string, minutes: number) => {
+    (id: string, minutes: number, sessionId: string = createId()) => {
       if (minutes <= 0) return;
       const now = new Date().toISOString();
       setObjectives((prev) =>
         prev.map((objective) => {
           if (objective.id !== id) return objective;
+          if (objective.studySessions?.some((s) => s.id === sessionId)) return objective;
           const sessions = [
             ...(objective.studySessions ?? []),
-            { id: createId(), date: now, minutes },
+            { id: sessionId, date: now, minutes },
           ];
           const totalMinutes = sessions.reduce((sum, s) => sum + s.minutes, 0);
           // Checklist-derived progress wins over study-time estimates.

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { asArray, dedupeById, useLocalStorage } from "@/hooks/use-local-storage";
+import { asArray, dedupeById, readLocalStorage, useLocalStorage } from "@/hooks/use-local-storage";
 import { isToday } from "@/lib/goals-utils";
 import { awardFocusSessionXp } from "@/lib/progress/store";
 import type { PomodoroSession } from "@/types";
@@ -46,10 +46,13 @@ export function usePomodoroSessions() {
   const sessions = React.useMemo(() => normalizeSessions(rawSessions), [rawSessions]);
 
   const logSession = React.useCallback(
-    (input: Omit<PomodoroSession, "id" | "date">) => {
+    ({ id = createId(), ...input }: Omit<PomodoroSession, "id" | "date"> & { id?: string }) => {
+      // Already logged, here or by another device whose session has synced.
+      const logged = asArray<PomodoroSession>(readLocalStorage(STORAGE_KEY, []));
+      if (logged.some((session) => session?.id === id)) return;
       setRawSessions((prev) =>
         normalizeSessions([
-          { ...input, id: createId(), date: new Date().toISOString() },
+          { ...input, id, date: new Date().toISOString() },
           ...normalizeSessions(prev),
         ])
       );

@@ -4,6 +4,8 @@
  * omitted — they stay device-local.
  */
 
+import { mergeProgress } from "@/lib/progress/state";
+
 export type CollectionKind = "array" | "singleton";
 
 export interface SyncCollection {
@@ -14,6 +16,11 @@ export interface SyncCollection {
   kind: CollectionKind;
   /** Fallback when local storage is empty */
   fallback: unknown;
+  /**
+   * Singletons only: combines both copies. Without it, the copy with the later
+   * `updatedAt` wins, so every local write must set `updatedAt`.
+   */
+  merge?: (local: unknown, remote: unknown) => object;
 }
 
 export const SYNC_COLLECTIONS: SyncCollection[] = [
@@ -35,6 +42,7 @@ export const SYNC_COLLECTIONS: SyncCollection[] = [
       intervalsCompleted: 0,
       awardedObjectiveIds: [],
     },
+    merge: mergeProgress,
   },
   {
     key: "axon:goals:meta",

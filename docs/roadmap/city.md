@@ -1,0 +1,171 @@
+# City roadmap
+
+## Context
+
+Axon's rewards today are XP, ranks and color palettes: numbers and settings, nothing you watch grow. The city gives every finished piece of work something visible. Finish something, watch a building go up. Stay away too long and the city slowly shrinks.
+
+An earlier draft of this idea was dropped (`opinions.md`, `product-requirements.md` §4) because of art cost and because a new visual alone doesn't motivate. This version answers both: everything is drawn in code, and there is something to lose. **This roadmap, approved by the owner, replaces that decision.** Rank, XP and palettes stay.
+
+## How to use this file (for agents)
+
+1. Read "Rules" and "How it's stored" before coding. Work on the first unfinished phase only.
+2. Tick a box (`[x]`) in the same change that finishes it, and only after it has been checked. Partly done stays unticked, with a short note.
+3. When a phase is done, update the status table with the date and commit, plus anything the next agent should know.
+4. If a rule changes, change it here in the same commit.
+5. Never tick a **(Owner)** box yourself. Those need the project owner.
+
+| Phase | Status | Finished | Notes |
+|---|---|---|---|
+| 0. Make the foundations safe | Done | 2026-12-23 | See "Notes for later phases" under Phase 0 |
+| 1. City rules | Not started | | |
+| 2. Drawing the city | Not started | | |
+| 3. Saving and earning | Not started | | |
+| 4. City page and dashboard | Not started | | |
+| 5. Watching it build | Not started | | |
+| 6. Losing and rebuilding | Not started | | |
+| 7. Polish and launch | Not started | | |
+
+## Rules
+
+Decided by the owner: the starter city, live building, streaks speeding things up, the losing pace, faster rebuilding, and the isometric look. The exact numbers are starting points, kept together in one file so they're easy to tune.
+
+**Starting out**
+- Every account has 4 small starter buildings. They can never be lost.
+
+**Earning**
+
+| Finished | Building |
+|---|---|
+| Focus session (full work interval) | 1 floor per 10 minutes, from 2 to 12 floors |
+| Board task | 2 / 3 / 4 / 5 floors for low / medium / high / urgent |
+| Calendar-only event | 2 floors, when marked done |
+| Flashcard session | 3 floors, once a day |
+
+- Each thing pays once. Un-finishing and re-finishing a task gives nothing extra.
+- Breaks, and timers stopped early, earn nothing.
+- The first 8 rewards in a day are buildings. After that, each adds a floor to that day's last building, so splitting work into tiny tasks doesn't pay.
+- Color comes from the subject, using `colorForSubject()`.
+
+**Streaks** (the app's existing streak, `computeCurrentStreak`: consecutive days with focus time)
+- 3+ days: +1 floor on every new building. 7+ days: +2. 14+ days: +3.
+- Every 7th day of a streak also adds a landmark building.
+
+**Losing buildings**
+- A day counts as active if anything in the earning table was finished. Opening the app isn't enough.
+- 3 full days away cost nothing. From the 4th, one building falls per day, newest first.
+- Coming back stops it at once. Each reward then also restores one lost building, until all are back.
+
+## How it's stored
+
+- **One saved row per reward, never edited or deleted.** Rows go in a new synced list, `axon:city:buildings`, in a new table, `city_buildings`. Rows hold: `id`, `source`, `subject`, `floors`, `streakBonus`, `earnedAt`, `localDay`, `updatedAt`.
+- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`. The same reward from two devices becomes one building.
+- **Why not work it out from existing tasks?** Finished tasks are permanently deleted after a while in the recycle bin, which would take their buildings with them.
+- **Losses are calculated, never saved.** One pure function, `cityAt(rows, now)`, replays the rows and returns standing buildings, lost buildings and days away. No scheduled server job, and no device can delete another's city.
+- **Starters aren't saved either.** They are constants, so there's no signup step that can fail.
+- **Position** comes from a building's order, on a grid spiralling out from the center, so nothing moves around.
+
+## Phase 0: Make the foundations safe
+
+The city depends on completed work being recorded once and synced correctly. 
+
+- [x] Add Vitest and an `npm test` script
+- [x] Fix XP sync: `pushSingleton` in `src/lib/sync/engine.ts` overwrites the server without comparing dates, and full sync pushes before it pulls, so an out-of-date device can wipe newer XP
+- [x] Set `updatedAt` on every progress write in `src/lib/progress/store.ts`
+- [x] Give completed sessions a fixed id based on the timer and its cycle, so two devices can't log one session twice (`timer-notifications-watcher.tsx`, `use-pomodoro-sessions.ts`)
+- [x] Tests: finish a session, stop early, refresh mid-timer, same timer on two devices, finish a task twice
+
+**Done when:** tests pass, and an old device can no longer lower XP.
+
+**Notes for later phases:**
+- XP is now combined by taking the higher value (`mergeProgress` in `src/lib/progress/state.ts`), because comparing dates alone still let an old device win if it had earned something recently. XP earned on two offline devices at once is not added together.
+- Lists had the same problem, so a push now skips rows the server has a newer copy of.
+- A finished countdown logs its session as `session:<timerId>:<runId>` (`sessionIdForRun`). `runId` changes on start, restart, extend and phase change. The city's `focus:<sessionId>` can rely on it.
+- `src/test/devices.ts` has a fake server and device switching for two-device tests.
+
+## Phase 1: City rules
+
+No visuals. New folder `src/lib/city/`.
+
+- [ ] `rules.ts`: every number from "Rules" above
+- [ ] `types.ts`: saved row and calculated city
+- [ ] `city-at.ts`: `cityAt(rows, now)`
+- [ ] `layout.ts`: building order to grid position
+- [ ] Tests: new user, daily cap, each streak tier, 3 vs 4 days away, long absence never touching starters, rebuilding, clock changes, duplicate rows, rows in any order
+
+**Done when:** every rule has a passing test.
+
+## Phase 2: Drawing the city
+
+Built on sample data, before anything is saved, so the look can be approved cheaply.
+
+- [ ] `src/components/city/city-scene.tsx`: isometric SVG with ground, roads and buildings
+- [ ] `src/components/city/building.tsx`: 4 to 5 shapes, plus starter and landmark styles, varied by id so they don't look copied
+- [ ] Works with all six palettes and light mode through existing CSS variables
+- [ ] Large cities split into districts of about 100 buildings, showing the newest first
+- [ ] Development-only preview with sample cities: new, 1 week, 3 months, 1 year, shrinking
+- [ ] **(Owner)** Approve the look
+
+**Done when:** the owner likes it, and the 1-year city scrolls smoothly on a phone-sized screen.
+
+## Phase 3: Saving and earning
+
+- [ ] Add `city_buildings` to `supabase/schema.sql`, including its primary key and access-rule lists
+- [ ] **(Owner)** Run the updated schema in Supabase **before** deploying. A missing table makes sync stop with an error
+- [ ] Add it **last** in `src/lib/sync/collections.ts`, so a problem there can't block other data
+- [ ] Make `pullArray` fetch in pages. Supabase returns 1,000 rows per request by default, and rows missing from a pull are treated as deleted
+- [ ] `src/lib/city/store.ts`: `awardBuilding()`, does nothing if the id exists, and announces new ones (same pattern as `xp-events.ts`)
+- [ ] `src/hooks/use-city.ts`: reads rows, returns `cityAt()`
+- [ ] Award from focus sessions (`use-pomodoro-sessions.ts`) and tasks (next to each `awardObjectiveCompletionXp` call in `use-objectives.ts`)
+- [ ] Add "Mark done" to the calendar event popover, and award calendar-only events. Today they can only be finished through the edit form
+- [ ] Award finished flashcard sessions, both Study and Test
+- [ ] Existing users: after the first sync, create buildings from past sessions and finished tasks, without animation. Days before launch never count as time away
+
+**Done when:** each source adds exactly one building, and it appears on a second device.
+
+## Phase 4: City page and dashboard
+
+- [ ] `/city` page, linked under Progress in `src/constants/navigation.ts`
+- [ ] Buildings standing and current streak. Selecting a building shows what earned it and when
+- [ ] Small city strip on the dashboard linking to `/city`, so new users see their 4 buildings right away
+- [ ] Keyboard and screen reader support, including a text summary of the city
+
+**Done when:** a brand new account sees its starter city on the dashboard without doing anything.
+
+## Phase 5: Watching it build
+
+- [ ] Finishing anything opens a small corner view on any page: the building rises floor by floor for about 3 seconds, then the view closes. Selecting it opens `/city`
+- [ ] Several rewards at once queue up. A long queue becomes one combined moment
+- [ ] During a focus session, the building goes up with the timer, in Focus Mode and on the Pomodoro page
+- [ ] Stopping early clears the construction site
+- [ ] Combine with the existing XP animation (`xp-burst-overlay.tsx`) so they don't compete
+- [ ] Reduced motion: the building simply appears
+
+**Done when:** all four sources show the build live, and a refresh mid-timer keeps the right construction height.
+
+## Phase 6: Losing and rebuilding
+
+- [ ] Lost buildings appear as empty lots, so there's something to win back
+- [ ] On return, one message: how many fell and how to restore them. Shown once per absence
+- [ ] Rewards show the new building and the restored one together
+- [ ] On days 2 and 3 away, the dashboard strip shows when the next building falls
+- [ ] Development-only date control for testing absences
+
+**Done when:** 3, 4, 10 and 60 days away all match the rules.
+
+## Phase 7: Polish and launch
+
+- [ ] Try it with about five students for two weeks, then adjust `rules.ts`
+- [ ] Accessibility check and phone-size check
+- [ ] Add the city to the landing page and update `landing-spec.md`, which currently bans mentioning it
+- [ ] Update `current-state.md`, `CLAUDE.md` and `README.md`
+- [ ] **(Owner)** Final look, then deploy
+
+## Not in this version
+
+Coins, shops, placing buildings yourself, visiting friends' cities, 3D, sound, vacation mode, and email reminders. Without email or push, someone who never opens Axon won't know their city is shrinking until they return. Revisit that after the student trial.
+
+## Checking each phase
+
+- Run `npm test`, `npx tsc --noEmit` and `npm run lint`. Run `npm run build` when no dev server is using the folder.
+- Open the affected pages signed in with a test account, in dark and light mode, at phone and desktop widths.
+- From Phase 3 on, also check with two browsers signed in to the same account.

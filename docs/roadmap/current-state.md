@@ -49,7 +49,9 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
 If Supabase env vars are missing (`configured === false`) **or** the visitor isn't signed in, they are redirected to `/login` — there is no offline-only/guest mode today. This was introduced in commit `cc60fad "acc now required to use dashboard"`. Older docs (`CLAUDE.md`, parts of `README.md`) describing "offline by default, optional sync" describe a state the app no longer has.
 
-Once signed in, data still lives primarily in `localStorage` (via `useLocalStorage`, `src/hooks/use-local-storage.ts`), with a debounced push (1.2s) to Supabase and a periodic pull (60s) reconciled last-write-wins on `updatedAt` (`src/lib/sync/engine.ts`).
+Once signed in, data still lives primarily in `localStorage` (via `useLocalStorage`, `src/hooks/use-local-storage.ts`), with a debounced push (1.2s) to Supabase and a periodic pull (60s) reconciled last-write-wins on `updatedAt` (`src/lib/sync/engine.ts`). Full sync pulls before it pushes, and a push skips anything the server has a newer copy of. XP is the exception: both copies are combined and the higher totals kept (`src/lib/progress/state.ts`).
+
+Automated tests (`npm test`, Vitest) cover sync, focus session logging and task XP. Nothing else has tests yet.
 
 **Store keys (localStorage):**
 - `axon:kanban:objectives` — Kanban + Calendar objectives

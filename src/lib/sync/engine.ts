@@ -56,6 +56,17 @@ function mergeByUpdatedAt(
   return Array.from(map.values());
 }
 
+/** Same contents, ignoring key order (jsonb reorders keys) and `updatedAt`. */
+function sameContent(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const stable = (value: Record<string, unknown>) =>
+    JSON.stringify(
+      Object.entries(value)
+        .filter(([key, v]) => key !== "updatedAt" && v !== undefined)
+        .sort(([x], [y]) => (x < y ? -1 : 1))
+    );
+  return stable(a) === stable(b);
+}
+
 function readArray(collection: SyncCollection): Record<string, unknown>[] {
   const raw = readLocalStorage<unknown>(collection.key, collection.fallback);
   if (!Array.isArray(raw)) return [];
@@ -74,7 +85,22 @@ async function pushArray(
   userId: string,
   collection: SyncCollection
 ): Promise<void> {
-  const items = readArray(collection);
+  const serverUpdatedAt = new Map<string, number>();
+  if (readArray(collection).length > 0) {
+    const { data, error } = await supabase
+      .from(collection.table)
+      .select("id, updated_at")
+      .eq("user_id", userId);
+    if (error) throw error;
+    for (const row of data ?? []) serverUpdatedAt.set(row.id, Date.parse(row.updated_at) || 0);
+  }
+
+  // Leave out rows another device has changed since; the next pull brings them
+  // here. Rows without a timestamp can't be compared, so they still go up.
+  const items = readArray(collection).filter((item) => {
+    const localTs = entityUpdatedAt(item);
+    return localTs === 0 || localTs >= (serverUpdatedAt.get(String(item.id)) ?? 0);
+  });
   const tombstones = readTombstonesForTable(collection.table);
   const tombstoneIds = Object.keys(tombstones);
 
@@ -155,16 +181,42 @@ async function pullArray(
   writeLastRemoteIds(collection.table, remoteIdList);
 }
 
+async function fetchSingleton(
+  supabase: SupabaseClient,
+  userId: string,
+  collection: SyncCollection
+): Promise<Record<string, unknown> | null> {
+  const { data, error } = await supabase
+    .from(collection.table)
+    .select("payload, updated_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return { ...asRecord(data.payload), updatedAt: data.updated_at };
+}
+
 async function pushSingleton(
   supabase: SupabaseClient,
   userId: string,
   collection: SyncCollection
 ): Promise<void> {
-  const payload = readSingleton(collection);
+  const remote = await fetchSingleton(supabase, userId, collection);
+  // Read after the request so anything earned while it was in flight counts.
+  const local = readSingleton(collection);
+
+  let payload = local;
+  if (remote) {
+    if (collection.merge) {
+      payload = { ...collection.merge(local, remote) };
+      if (sameContent(payload, remote)) return;
+    } else if (entityUpdatedAt(local) <= entityUpdatedAt(remote)) {
+      return;
+    }
+  }
+
   const updatedAt =
-    typeof payload.updatedAt === "string"
-      ? payload.updatedAt
-      : new Date().toISOString();
+    typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString();
   const row: SingletonRow = {
     user_id: userId,
     payload: { ...payload, updatedAt },
@@ -179,36 +231,32 @@ async function pullSingleton(
   userId: string,
   collection: SyncCollection
 ): Promise<void> {
-  const { data, error } = await supabase
-    .from(collection.table)
-    .select("payload, updated_at")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) return;
+  const remote = await fetchSingleton(supabase, userId, collection);
+  if (!remote) return;
 
-  const remote = asRecord(data.payload) ?? {};
   const local = readSingleton(collection);
-  const localTs = entityUpdatedAt(local);
-  const remoteTs = Date.parse(data.updated_at) || entityUpdatedAt(remote);
-  if (remoteTs >= localTs) {
-    writeLocalStorage(
-      collection.key,
-      () => ({ ...remote, updatedAt: data.updated_at }),
-      collection.fallback as never
-    );
+  let next = remote;
+  if (collection.merge) {
+    next = { ...collection.merge(local, remote) };
+    if (sameContent(next, local)) return;
+  } else if (entityUpdatedAt(remote) <= entityUpdatedAt(local)) {
+    return;
   }
+  writeLocalStorage(collection.key, () => next, collection.fallback as never);
 }
 
-/** Full bidirectional sync for every collection. */
+/**
+ * Full bidirectional sync for every collection. Pulls first, so a device that
+ * has been away catches up before it sends anything.
+ */
 export async function syncAll(supabase: SupabaseClient, userId: string): Promise<void> {
   for (const collection of SYNC_COLLECTIONS) {
     if (collection.kind === "array") {
-      await pushArray(supabase, userId, collection);
       await pullArray(supabase, userId, collection);
+      await pushArray(supabase, userId, collection);
     } else {
-      await pushSingleton(supabase, userId, collection);
       await pullSingleton(supabase, userId, collection);
+      await pushSingleton(supabase, userId, collection);
     }
   }
 }

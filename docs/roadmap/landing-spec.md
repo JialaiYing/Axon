@@ -41,7 +41,7 @@ Read first: `current-state.md` (auth model, feature inventory), then this. `prod
 |---|---|
 | “Works offline” / “sync when you want” as the lead promise | Account is mandatory; no guest mode |
 | Guest / try without signup | False |
-| City / skyline / ambient Dashboard backgrounds as a feature | Dropped / retired |
+| City / skyline / ambient Dashboard backgrounds as a feature | Backgrounds are retired. The city isn't built yet; this ban lifts in `city.md` Phase 7 |
 | SM-2, Anki parity, card images | Not shipped |
 | Teams, mobile apps, calendar two-way sync, Spotify | Non-goals or M5 |
 | “Personal goals you configure” as the study target story | Fixed 3 objectives/day system default |

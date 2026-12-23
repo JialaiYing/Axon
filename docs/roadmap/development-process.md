@@ -55,6 +55,10 @@ Work in this order unless new evidence (real usage, user feedback) says otherwis
 
 Do not start these until there's been real usage post-launch. If nobody who actually uses the product asks for these, don't build them speculatively.
 
+## City
+
+The city has its own phases and checklists in `city.md`, outside the M1–M5 order above.
+
 ## Keeping docs honest
 
 The previous set of docs (five separate per-page audit files, a website-spec snapshot, a landing-redesign spec) went stale and were deleted as part of this reorganization because nobody was updating them as work landed. Don't repeat that:

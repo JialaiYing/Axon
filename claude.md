@@ -153,7 +153,7 @@ These hooks are the **API** for feature components. Business logic lives here, n
 ```
 
 **Sync behavior:**
-- Full sync on sign-in
+- Full sync on sign-in (pulls, then pushes)
 - Debounced push (1.2s delay) after writes to synced keys
 - Pull every 60s when tab is visible
 - Full sync on reconnect
@@ -301,7 +301,7 @@ Singleton store: `axon:progress:v1`
 **`src/lib/sync/engine.ts`** implements:
 1. **Push** — Debounced (1.2s) writes to Supabase after local mutations
 2. **Pull** — Periodic (60s) full table pull when tab visible
-3. **Merge** — Last-write-wins by `updatedAt`; new local IDs merged with server data
+3. **Merge** — Last-write-wins by `updatedAt`; new local IDs merged with server data. XP keeps the higher totals (`mergeProgress`)
 
 **`collections.ts`** maps:
 - `axon:kanban:objectives` ↔ `objectives` table
@@ -366,6 +366,7 @@ npm run dev        # Start dev server (http://localhost:3000)
 npm run build      # Production build
 npm run start      # Run production server
 npm run lint       # ESLint check
+npm test           # Vitest (src/**/*.test.ts, .test.tsx)
 npm run demo:cinematic  # Generate demo video/gif (Playwright + ffmpeg) — not currently linked from README
 ```
 

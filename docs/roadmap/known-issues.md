@@ -64,12 +64,18 @@ Update this file as items get resolved instead of letting it silently rot — se
 ## Settings
 
 - **[Resolved — M1]** Every setting block carried a full explanatory paragraph (Profile, Appearance, Dashboard backgrounds, Data & privacy, Focus Mode, Notifications, Feature tips, Homepage) — cut down to essentials or removed outright where the control was self-explanatory; section/block headings bumped up a size for scannability now that the body copy is gone.
-- **[Resolved — M2]** Level-gated ambient Dashboard backgrounds retired; replaced by unlockable dark-only app-wide palettes (starters: Axon / Tokyo Night / Nord; gated: Everforest / Gruvbox / Rosé Pine). Specs in `theme-palettes.md`. City/skyline page was considered and **dropped** (not scheduled).
+- **[Resolved — M2]** Level-gated ambient Dashboard backgrounds retired; replaced by unlockable dark-only app-wide palettes (starters: Axon / Tokyo Night / Nord; gated: Everforest / Gruvbox / Rosé Pine). Specs in `theme-palettes.md`. City/skyline page was considered and dropped at the time; it is now planned in `city.md`.
 - **[Resolved — M2 sweep]** FOUC no longer applies gated palettes before unlock proof (`axon:paletteEffective` + starter allowlist); ThemeProvider waits for stats before painting locked ids; palette unlock notify keys clear on account switch.
 
 ## Rank / progress
 
-- **[Subsumed]** "Primary progress visual needs a growth metaphor / City page" — withdrawn. Rank ladder stays; cosmetic progression is unlockable palettes, not a new route or skyline.
+- **[Subsumed]** "Primary progress visual needs a growth metaphor / City page" — planned in `city.md`. Rank ladder and unlockable palettes stay.
+- **[Resolved — city Phase 0]** An out-of-date device could overwrite newer XP, goal periods or list rows, and one focus session could be logged and paid by two devices.
+
+## Sync
+
+- **[Independent]** Opening Axon on a second device pauses a timer running on the first: the block on "phantom auto-starts" in `use-pomodoro-timers.ts` saves the pause, and sync carries it back.
+- **[Independent]** `pullArray` reads one page of rows. Supabase returns 1,000 by default, and rows missing from a pull are treated as deleted on another device, so a list longer than that could lose local rows. Fix scheduled in `city.md` Phase 3.
 
 ## Not previously audited (found during this pass)
 

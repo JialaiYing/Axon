@@ -200,6 +200,9 @@ export interface PomodoroTimerInstance {
   updatedAt: string;
   /** Current work/break phase in the Pomodoro cycle. */
   phase: PomodoroPhase;
+  /** Identifies the current countdown. New on start, restart, extend and phase
+   *  change; kept through pause and resume. Missing on timers from older builds. */
+  runId?: string;
   /** Completed work intervals in the current cycle (0 before the first finishes). */
   cycleIndex: number;
   /** True once this timer's completion has already been logged, so a full
