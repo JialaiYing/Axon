@@ -225,8 +225,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
           <DialogHeader>
             <DialogTitle>Study data on this device</DialogTitle>
             <DialogDescription>
-              This browser already has objectives, sessions, or progress from before you signed
-              in. Choose what to do before syncing with your account.
+              This browser has study data from before you signed in.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col gap-2 sm:flex-col">
@@ -239,7 +238,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
               className="w-full"
               onClick={() => resolveMerge("cloud")}
             >
-              Discard device data — use cloud only
+              Discard it and use cloud data
             </Button>
           </DialogFooter>
         </DialogContent>

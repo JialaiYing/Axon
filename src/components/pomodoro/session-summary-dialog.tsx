@@ -40,11 +40,6 @@ export function SessionSummaryDialog({
 }: SessionSummaryDialogProps) {
   if (!stats) return null;
 
-  const streakNudge =
-    stats.streakDays > 0
-      ? `${stats.streakDays}-day streak — keep it going tomorrow.`
-      : "Start a streak by focusing again tomorrow.";
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
@@ -53,7 +48,7 @@ export function SessionSummaryDialog({
             Session complete
           </DialogTitle>
           <DialogDescription className="text-[14px] text-muted-foreground">
-            You focused on &ldquo;{stats.label}&rdquo;.
+            {stats.label}
           </DialogDescription>
         </DialogHeader>
 
@@ -79,8 +74,6 @@ export function SessionSummaryDialog({
             value={`${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}`}
           />
         </div>
-
-        <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{streakNudge}</p>
 
         <div className="mt-4">
           <Button onClick={onContinue} className="w-full shadow-none">

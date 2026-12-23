@@ -24,7 +24,6 @@ type QuestionType = "written" | "multipleChoice" | "trueFalse";
 interface TypeOption {
   value: QuestionType;
   label: string;
-  description: string;
   /** Minimum cards in the set required for this type to produce a fair question. */
   minCards: number;
 }
@@ -33,19 +32,16 @@ const TYPE_OPTIONS: TypeOption[] = [
   {
     value: "written",
     label: "Written answer",
-    description: "Type the answer from memory.",
     minCards: 1,
   },
   {
     value: "multipleChoice",
     label: "Multiple choice",
-    description: "Pick the right answer from a few options.",
     minCards: 2,
   },
   {
     value: "trueFalse",
     label: "True / False",
-    description: "Decide if the shown answer matches the term.",
     minCards: 2,
   },
 ];
@@ -233,7 +229,7 @@ export function TestView({ set, onBack, onRecordResult, onComplete }: TestViewPr
   if (cards.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-        <p className="text-[14px] text-muted-foreground">Add cards to this set before testing.</p>
+        <p className="text-[14px] text-muted-foreground">This set has no cards yet.</p>
         <Button size="sm" variant="outline" onClick={onBack} className="cursor-pointer">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to library
         </Button>
@@ -279,10 +275,6 @@ export function TestView({ set, onBack, onRecordResult, onComplete }: TestViewPr
               <ListChecks className="h-5 w-5" />
               <h3 className="text-lg font-semibold text-foreground">Test yourself</h3>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              A mixed-format test — written, multiple choice, and true/false — the same way Quizlet
-              tests a set. Answers feed back into each card&apos;s mastery.
-            </p>
 
             <div className="w-full max-w-sm space-y-2.5 text-left">
               {TYPE_OPTIONS.map((opt) => {
@@ -298,9 +290,9 @@ export function TestView({ set, onBack, onRecordResult, onComplete }: TestViewPr
                   >
                     <div>
                       <p className="text-sm font-medium text-foreground">{opt.label}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {disabled ? "Needs at least 2 cards in this set." : opt.description}
-                      </p>
+                      {disabled && (
+                        <p className="text-xs text-muted-foreground">Needs at least 2 cards</p>
+                      )}
                     </div>
                     <input
                       type="checkbox"

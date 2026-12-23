@@ -5,7 +5,6 @@ import { ImagePlus, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -92,14 +91,9 @@ export function FolderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit folder" : "New folder"}</DialogTitle>
-          <DialogDescription>
-            {isEdit
-              ? "Update the name or cover image. Changes show in the library grid and list."
-              : "Folders group your flashcard sets in the library."}
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">

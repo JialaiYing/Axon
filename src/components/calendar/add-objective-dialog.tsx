@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -30,9 +29,6 @@ import {
 } from "@/lib/kanban-utils";
 import {
   combineDateAndTime,
-  formatDayTitle,
-  formatTimeLabel,
-  minutesSinceMidnight,
   toDateInputValue,
   toTimeInputValue,
 } from "@/lib/calendar-utils";
@@ -138,16 +134,6 @@ export function AddObjectiveDialog({
     });
   }, [objectives, search, subjectFilter, completion, scheduled]);
 
-  const resolvedStart = React.useMemo(() => {
-    if (!date || !time) return null;
-    const start = combineDateAndTime(date, time);
-    return Number.isNaN(start.getTime()) ? null : start;
-  }, [date, time]);
-
-  const slotLabel = resolvedStart
-    ? `${formatDayTitle(resolvedStart)} · ${formatTimeLabel(minutesSinceMidnight(resolvedStart))}`
-    : "unscheduled (optional)";
-
   function resolveStartOrError(required: boolean): Date | null | undefined {
     if (!date && !time) {
       if (required) {
@@ -196,22 +182,9 @@ export function AddObjectiveDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto overscroll-contain">
+      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto overscroll-contain" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>Add to calendar</DialogTitle>
-          <DialogDescription>
-            {resolvedStart ? (
-              <>
-                Schedule into <span className="font-medium text-foreground">{slotLabel}</span>.
-                Pick an existing board objective below, or create a new event.
-              </>
-            ) : (
-              <>
-                Set a date and time, then pick an existing objective to schedule — or create a new
-                event. Date is optional when creating new.
-              </>
-            )}
-          </DialogDescription>
         </DialogHeader>
 
         <div className="mb-4 space-y-2">
@@ -326,13 +299,12 @@ export function AddObjectiveDialog({
               <ul className="flex max-h-[min(50vh,360px)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1">
                 {objectives.length === 0 && (
                   <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                    No objectives yet. Create one on the board, or use the New event tab.
+                    No objectives yet.
                   </li>
                 )}
                 {objectives.length > 0 && filtered.length === 0 && (
                   <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                    No objectives match these filters ({objectives.length} total). Try “Any
-                    scheduling”.
+                    No matches.
                   </li>
                 )}
                 {filtered.map((objective) => {
@@ -475,18 +447,12 @@ export function AddObjectiveDialog({
                   id="cal-event-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="What to bring, agenda, reminders…"
                   className="min-h-[72px]"
                 />
               </div>
 
               <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
-                <div>
-                  <p className="text-xs font-medium text-foreground">Add to board?</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Off = calendar-only event (supports location). On = also appears as a queued card.
-                  </p>
-                </div>
+                <p className="text-xs font-medium text-foreground">Add to board</p>
                 <button
                   type="button"
                   role="switch"

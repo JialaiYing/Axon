@@ -4,7 +4,6 @@ import { Coffee, Play, SkipForward, Square } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -45,16 +44,11 @@ export function PhaseTransitionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm" aria-describedby={undefined}>
         <DialogHeader className="mb-3">
           <DialogTitle className="text-xl font-semibold tracking-tight">
             {isWork ? "Work interval complete" : "Break over"}
           </DialogTitle>
-          <DialogDescription className="text-[14px] text-muted-foreground">
-            {isWork
-              ? "Take a break, skip ahead, or end this session."
-              : "Start the next work interval when you’re ready."}
-          </DialogDescription>
         </DialogHeader>
 
         <p

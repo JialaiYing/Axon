@@ -5,7 +5,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { ObjectiveForm } from "@/components/kanban/objective-form";
 import type { ObjectiveInput } from "@/hooks/use-objectives";
@@ -33,14 +32,9 @@ export function ObjectiveDialog({
 }: ObjectiveDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{mode === "create" ? "New objective" : "Edit objective"}</DialogTitle>
-          <DialogDescription>
-            {mode === "create"
-              ? "Add a new task to your study workflow."
-              : "Update the details for this objective."}
-          </DialogDescription>
         </DialogHeader>
 
         <ObjectiveForm

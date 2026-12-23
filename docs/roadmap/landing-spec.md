@@ -24,7 +24,7 @@ Read first: `current-state.md` (auth model, feature inventory), then this. `prod
 
 ## 2. Must-say / must-not-say
 
-### Must say (somewhere obvious: hero fine print, Principles, FAQ, and/or footer)
+### Must say (somewhere obvious: hero fine print, footer, and/or `/faq`)
 
 | Claim | Accurate framing |
 |---|---|
@@ -47,7 +47,7 @@ Read first: `current-state.md` (auth model, feature inventory), then this. `prod
 | “Personal goals you configure” as the study target story | Fixed 3 objectives/day system default |
 | AI features | Explicit non-goal |
 
-**Risk-reversal under primary CTAs (required):** e.g. “Free account · no credit card · sync included.” Keep one short line under Hero and Final CTA.
+**Risk-reversal under primary CTAs (required):** “Free account. No credit card needed.” Keep one short line under Hero and Final CTA.
 
 ---
 
@@ -59,7 +59,7 @@ Keep the existing marketing character unless a change is required for truth or m
 - Quiet product-chrome mocks (no stock photography, no purple-glow theater)
 - Brand (Axon) lives in the sticky nav (top-left); hero copy is centered — eyebrow, headline, lead, CTAs — without a second logo mark in the first viewport
 - First viewport budget: one eyebrow, one headline, one short supporting line, one CTA group, one dominant product visual — no logo duplicate, no competitive bake-off, no promo chips in the hero
-- **Hairline-grid motif:** How it works, Principles, and the Progress stat row use a shared seamless grid — a bordered container with 1px gaps (`bg-white/[0.06]` over `bg-background` cells) reading as dividers, rather than individually bordered/rounded cards. Mono (`font-mono`) eyebrows and step/item numbering (`01`, `02`, …) throughout, in place of sans-serif uppercase labels.
+- **Hairline-grid motif:** Retired with the Principles section. Mono (`font-mono`) eyebrows and step/item numbering (`01`, `02`, …) throughout, in place of sans-serif uppercase labels.
 - Secondary CTAs ("Sign in" beside "Get started" in Hero and Final CTA) are a bordered outline button, not a plain text link
 - No cards in the hero; section cards only where interaction needs a container (e.g. `/faq`'s accordion)
 - Respect `prefers-reduced-motion`
@@ -83,22 +83,20 @@ Do **not** turn M3 into a visual identity overhaul or new illustration system �
 
 ### Locked section stack
 
-Keep six beats unless implementation proves a merge is clearer. Each section has **one job**.
+Four beats (Principles and the FAQ preview were removed in December 2026). Each section has **one job** and each item gets one short, plain sentence: no em dashes, arrows, or slogans.
 
 | # | Section | Job | Must include | Must not |
 |---|---|---|---|---|
 | 1 | **Hero** | Name the product and the ask | Eyebrow; brand (in nav); one headline; one line that states signed-in study command center; Get started → `/login?mode=signup`; Sign in → `/login` (bordered secondary button); risk-reversal line; product visual (dashboard-style mock OK) | Competitive bake-off; offline lead; feature laundry list |
 | 2 | **How it works** (`#how-it-works`) | Show the loop | Four steps in a 2×2 hairline grid, each with its own visual: Capture (Board) → Schedule (Calendar) → Focus (Pomodoro tied to objective) → Review (**Leitner / due study**, not vague “mastery only”) | Kanban jargon if Board is the product name; review step that ignores spaced repetition |
 | 3 | **Progress** (`#progress`) | Explain motivation honestly | Fixed stat grid (objectives completed, focus sessions, streak, rank) + a focus-time/subject breakdown panel; unlockable quiet dark palettes (manual equip) shown as real catalog swatches, one-liner only | City/skyline; “personal goals you set”; ambient background unlocks; invented palette colors |
-| 4 | **Principles** (`#trust`) | Build trust | 2×2 hairline grid: one connected system; account required + sync across devices; no AI; deep work / no engagement theater | “Local-first” as if no account needed |
-| 5 | **FAQ preview** (`#faq`) | Clear signup objections | Account / free / no-AI (or equivalent) as a plain always-visible list (not an accordion — short enough to just read); **visible link to `/faq`** | Orphan “see full FAQ” with no link |
-| 6 | **Final CTA** | Convert | Same primary + secondary CTA pairing and risk-reversal as hero | New claims not introduced above |
+| 4 | **Final CTA** | Convert | Same primary + secondary CTA pairing and risk-reversal as hero | New claims not introduced above |
 
 ### Hero copy direction (requirements, not final wordsmithing)
 
 - Headline: quiet, product-true; current “Study without the noise.” may stay if the lead sentence is fixed.
 - Lead must communicate: **one place to plan, focus, and review — free account required; syncs when you’re signed in.**
-- Competitive “vs Notion / Quizlet / …” belongs later (Principles footnote, FAQ, or a single short proof line) — not the H1.
+- Competitive “vs Notion / Quizlet / …” belongs later (`/faq` or a single short proof line) — not the H1.
 
 ### How it works — behavior requirements
 
@@ -109,11 +107,6 @@ Keep six beats unless implementation proves a merge is clearer. Each section has
 
 - Replace or rewrite any “Personal goals” bullet that implies user-tuned study targets.
 - Rank/XP stay; palette swatches shown must be the real catalog entries (`src/lib/palettes/catalog.ts`) with real hex previews — starter vs. level-gated shown visually (e.g. a lock mark), not invented colors. Palettes remain a quiet one-liner, not the section hero.
-
-### Principles — content requirements
-
-- Four tiles, not three: one connected system (Board/Calendar/Focus/Flashcards share objectives) is new; the other three carry forward the required must-say facts — free account + sync, no AI, and deep work / no engagement theater.
-- Reframe storage: fast on-device use **with** an account and cloud sync — not optional sync.
 
 ### Nav & footer
 
@@ -131,7 +124,7 @@ If `known-issues.md` still says “no mobile nav,” verify against `landing-mob
 
 - Migrate off raw `bg-black` / `text-white` / `border-white/10` onto shared marketing/app tokens (same forced-dark look, correct tokens).
 - Answers must match §2 must-say / must-not-say (account, sync, free, no AI, what ships).
-- Homepage FAQ preview links here.
+- The site footer links here.
 
 ---
 
@@ -165,7 +158,7 @@ Build against this spec in order:
 - [x] A new visitor reading only `/` understands they need a free account and what the signed-in app actually does (Board, Calendar, Focus, spaced Flashcards, Goals, Rank/palettes at a truthful level)
 - [x] No must-not-say claims remain on `/`, `/faq`, footer, or login chrome
 - [x] Hero and Final CTA include risk-reversal microcopy
-- [x] FAQ preview links to `/faq`
+- [x] Footer links to `/faq`
 - [x] Nav section links work at 375 / 768 / 1024px
 - [x] How it works works at those widths (active step + visual relationship)
 - [x] `/faq` uses shared tokens (no raw black/white one-off palette)
@@ -179,7 +172,7 @@ Matches `development-process.md` M3 DoD: *never surprised by the signup wall or 
 
 ## 10. Open copy choices (decided in M3 ship)
 
-- Hero headline: kept “Study without the noise.” Mono eyebrow (“The study system”) added above it; lead shortened to plan → focus → review, with account/free/sync moved to the mono risk-reversal line beneath the CTAs.
+- Hero headline: kept “Study without the noise.” Mono eyebrow (“Study planner”) added above it; lead shortened to plan → focus → review, with account/free/sync moved to the mono risk-reversal line beneath the CTAs.
 - Unlockable palettes: shown as a real swatch row (from the catalog) under the Progress panel, one quiet line, not the section hero.
-- Principles: 2×2 hairline grid — One connected system, Free account/always synced, No AI gimmicks, Designed for focus.
+- Principles and FAQ preview: removed December 2026. `/faq` remains, linked from the footer.
 - Palette/hue: unchanged. The redesign is structural (hairline grids, mono labels, restrained heading weight) on top of the existing `axon` color tokens — not a new color identity.

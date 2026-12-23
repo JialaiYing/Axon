@@ -287,7 +287,7 @@ export function AgendaPanel({
           <div className="flex flex-col items-center gap-2 px-2 py-10 text-center">
             <CalendarClock className="h-5 w-5 text-muted-foreground" />
             <p className="text-[12px] leading-relaxed text-muted-foreground">
-              Nothing overdue, scheduled, or due soon. Schedule an objective to see it here.
+              Nothing coming up.
             </p>
           </div>
         )}

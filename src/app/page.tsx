@@ -3,15 +3,13 @@ import { SmoothScroll } from "@/components/landing/smooth-scroll";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { ProgressMotivation } from "@/components/landing/progress-motivation";
-import { Trust } from "@/components/landing/trust";
-import { FAQPreview } from "@/components/landing/faq-preview";
 import { FinalCTA } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
 import { PageTransition } from "@/components/layout/page-transition";
 
 /**
  * Marketing homepage — always dark.
- * Hero → Loop → Progress → Principles → FAQ → Close.
+ * Hero → How it works → Progress → Close.
  * Restraint over spectacle.
  */
 export default function LandingPage() {
@@ -25,8 +23,6 @@ export default function LandingPage() {
             <Hero />
             <HowItWorks />
             <ProgressMotivation />
-            <Trust />
-            <FAQPreview />
             <FinalCTA />
           </main>
           <Footer />

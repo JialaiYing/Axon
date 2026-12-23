@@ -23,10 +23,10 @@ export function FinalCTA() {
       <LandingContainer>
         <ScrollReveal className="mx-auto flex max-w-xl flex-col items-center text-center">
           <LandingHeading as="h2" className="md:text-5xl">
-            Open your command center.
+            Ready to start studying?
           </LandingHeading>
           <LandingLead className="mt-4 max-w-md">
-            Create a free account and run plan → focus → review in one calm workspace.
+            Create a free account and plan your first week.
           </LandingLead>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button
@@ -48,7 +48,7 @@ export function FinalCTA() {
             </Button>
           </div>
           <p className="mt-4 font-mono text-[11px] text-muted-foreground">
-            Free account · no credit card · sync included.
+            Free account. No credit card needed.
           </p>
         </ScrollReveal>
       </LandingContainer>

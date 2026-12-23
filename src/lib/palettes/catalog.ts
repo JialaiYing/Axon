@@ -16,7 +16,6 @@ export type PaletteId =
 export interface PaletteVariant {
   id: PaletteId;
   name: string;
-  description: string;
   /** Minimum level (1–30) required to unlock. */
   unlockLevel: number;
   /** Settings / Rank preview swatch. */
@@ -36,42 +35,36 @@ export const PALETTES: PaletteVariant[] = [
   {
     id: "axon",
     name: "Axon Dark",
-    description: "Default quiet near-black — always available.",
     unlockLevel: 1,
     preview: { background: "#0a0a0a", accent: "#5b8def" },
   },
   {
     id: "tokyo-night",
     name: "Tokyo Night",
-    description: "Deep navy with soft blue chrome.",
     unlockLevel: 1,
     preview: { background: "#16161e", accent: "#7aa2f7" },
   },
   {
     id: "nord",
     name: "Nord",
-    description: "Polar night surfaces with frost accent.",
     unlockLevel: 1,
     preview: { background: "#2e3440", accent: "#88c0d0" },
   },
   {
     id: "everforest",
     name: "Everforest Dark",
-    description: "Soft green forest chrome.",
     unlockLevel: 3,
     preview: { background: "#232a2e", accent: "#a7c080" },
   },
   {
     id: "gruvbox",
     name: "Gruvbox Dark",
-    description: "Warm brown surfaces with orange accent.",
     unlockLevel: 7,
     preview: { background: "#1d2021", accent: "#fe8019" },
   },
   {
     id: "rose-pine",
     name: "Rosé Pine",
-    description: "Muted plum surfaces with soft iris accent.",
     unlockLevel: 13,
     preview: { background: "#191724", accent: "#c4a7e7" },
   },

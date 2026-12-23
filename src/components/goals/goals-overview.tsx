@@ -324,7 +324,6 @@ export function GoalsOverview() {
 
   return (
     <AppPage
-      feature="goals"
       title="Goals"
       actions={
         <Button
@@ -514,7 +513,7 @@ export function GoalsOverview() {
                     </ul>
                   ) : !createOpen ? (
                     <p className="text-[15px] text-muted-foreground">
-                      No personal goals yet — use Personal in the header to add one.
+                      No personal goals yet.
                     </p>
                   ) : null}
                 </div>

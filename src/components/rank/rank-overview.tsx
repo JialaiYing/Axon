@@ -1,10 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   ChevronRight,
   Flame,
   Repeat,
@@ -24,6 +22,11 @@ import {
   RANK_NAMES,
   rankTrophyClass,
 } from "@/lib/progress/ranks";
+import {
+  DAILY_ACTIVITY_BONUS_XP,
+  PRIORITY_XP_BASE,
+  focusSessionXp,
+} from "@/lib/progress/xp-rules";
 import { isPaletteUnlocked, PALETTES } from "@/lib/palettes/catalog";
 import { useDevUnlockAll } from "@/hooks/use-dev-unlock-all";
 import { useTheme } from "@/components/providers/theme-provider";
@@ -53,7 +56,7 @@ function StatCell({
   label: string;
   value: number;
   suffix?: string;
-  hint: string;
+  hint?: string;
   iconClassName?: string;
   className?: string;
 }) {
@@ -70,7 +73,7 @@ function StatCell({
         <p className="font-mono text-3xl font-medium tabular-nums tracking-tight text-foreground sm:text-4xl">
           <AnimatedCounter value={value} suffix={suffix} />
         </p>
-        <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>
+        {hint && <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
@@ -81,7 +84,6 @@ function RankLadder({ level }: { level: number }) {
     <section className="space-y-4 border-t border-border/50 pt-5 light:border-border">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <h2 className="text-[13px] font-semibold text-foreground">Rank ladder</h2>
-        <p className="text-[12px] text-muted-foreground">10 ranks · 3 tiers each · 30 levels</p>
       </div>
       <div className="space-y-1">
         {RANK_NAMES.map((name, rankIndex) => {
@@ -164,7 +166,7 @@ export function RankOverview() {
 
   if (!hydrated) {
     return (
-      <AppPage title="Rank" feature="rank">
+      <AppPage title="Rank">
         <div className="space-y-5">
           <Skeleton className="h-32 rounded-md" />
           <Skeleton className="h-28 rounded-md" />
@@ -175,7 +177,7 @@ export function RankOverview() {
   }
 
   return (
-    <AppPage title="Rank & Progress" feature="rank">
+    <AppPage title="Rank & Progress">
       <motion.div
         initial={prefersReducedMotion ? undefined : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -223,8 +225,8 @@ export function RankOverview() {
           </div>
 
           <p className="mt-3 text-[14px] text-muted-foreground">
-            {stats.xp.toLocaleString()} lifetime XP · equip a dark palette below
-            {!palettesInteractive ? " · switch to Dark to change" : ""}.
+            {stats.xp.toLocaleString()} lifetime XP
+            {!palettesInteractive ? " · switch to Dark to change palette" : ""}
           </p>
 
           <div
@@ -295,14 +297,12 @@ export function RankOverview() {
               label: "Current streak",
               value: stats.currentStreak,
               suffix: stats.currentStreak === 1 ? " day" : " days",
-              hint: "Consecutive active days",
               iconNode: <StreakFlame days={stats.currentStreak} size="sm" />,
             },
             {
               label: "Longest streak",
               value: stats.longestStreak,
               suffix: stats.longestStreak === 1 ? " day" : " days",
-              hint: "Personal best",
               iconNode: (
                 <StreakFlame days={stats.longestStreak} size="sm" animated={false} />
               ),
@@ -311,7 +311,6 @@ export function RankOverview() {
               icon: Repeat,
               label: "Intervals",
               value: stats.intervalsCompleted,
-              hint: "All-time completed",
               iconClassName: "text-muted",
             },
           ].map((cell, index) => (
@@ -349,7 +348,7 @@ export function RankOverview() {
                       aria-hidden
                     />
                   </span>
-                  XP earned per completed objective and focused Pomodoro interval
+                  Objectives: {PRIORITY_XP_BASE.low} to {PRIORITY_XP_BASE.urgent} XP by priority, plus early and streak bonuses
                 </li>
                 <li className="flex items-center gap-2.5">
                   <span className="flex h-4 w-4 shrink-0 items-center justify-center">
@@ -358,7 +357,7 @@ export function RankOverview() {
                       aria-hidden
                     />
                   </span>
-                  Daily and weekly streaks tracked automatically from real sessions
+                  Any active day: {DAILY_ACTIVITY_BONUS_XP} XP
                 </li>
                 <li className="flex items-center gap-2.5">
                   <span className="flex h-4 w-4 shrink-0 items-center justify-center">
@@ -367,15 +366,9 @@ export function RankOverview() {
                       aria-hidden
                     />
                   </span>
-                  Ranks and dark palettes unlocked as your level climbs
+                  Focus sessions: about {focusSessionXp(25)} XP for 25 minutes
                 </li>
               </ul>
-              <Link
-                href="/settings#appearance"
-                className="mt-4 inline-flex items-center gap-1 text-[14px] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Manage palettes in Settings <ArrowRight className="h-3 w-3" />
-              </Link>
             </div>
           )}
         </section>

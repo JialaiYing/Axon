@@ -162,7 +162,6 @@ export function ObjectiveForm({
         <Textarea
           id="description"
           rows={2}
-          placeholder="Optional details about this objective"
           {...register("description")}
         />
       </div>
@@ -282,13 +281,13 @@ export function ObjectiveForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="notes">Notes</Label>
-        <Textarea id="notes" rows={2} placeholder="Optional notes" {...register("notes")} />
+        <Textarea id="notes" rows={2} {...register("notes")} />
       </div>
 
       <Accordion type="single" collapsible className="rounded-md border border-border/50 px-3 light:border-border">
         <AccordionItem value="advanced" className="border-0">
           <AccordionTrigger className="py-3 text-xs text-muted-foreground hover:text-foreground">
-            Advanced — repeat &amp; dependencies
+            Repeat &amp; dependencies
           </AccordionTrigger>
           <AccordionContent className="space-y-4 pb-4">
             <div className="space-y-1.5">
@@ -318,7 +317,7 @@ export function ObjectiveForm({
                 onChange={setDependencies}
               />
               <p className="text-[11px] text-muted-foreground">
-                Dependencies are stored for later — they don&apos;t block completion yet.
+                Doesn&apos;t block completion.
               </p>
             </div>
           </AccordionContent>

@@ -191,7 +191,6 @@ export function KanbanBoard() {
 
   return (
     <AppPage
-      feature="kanban"
       title="Board"
       actions={
         <button
@@ -233,7 +232,6 @@ export function KanbanBoard() {
         <EmptyState
           icon={<SearchX />}
           title="No matches"
-          description="Try a different search or clear the priority filter."
           actionLabel="Clear filters"
           actionSize="lg"
           className="min-h-[min(70vh,36rem)]"

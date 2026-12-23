@@ -11,7 +11,6 @@ import { TimerFullscreenOverlay } from "@/components/pomodoro/timer-fullscreen";
 import { FinishSessionDialog } from "@/components/pomodoro/finish-session-dialog";
 import { SessionSummaryDialog } from "@/components/pomodoro/session-summary-dialog";
 import { PhaseTransitionDialog } from "@/components/pomodoro/phase-transition-dialog";
-import { PomodoroIdleStatus } from "@/components/pomodoro/pomodoro-idle-status";
 import { PomodoroStartMenu } from "@/components/pomodoro/pomodoro-start-menu";
 import { useShellChrome } from "@/components/layout/shell-chrome";
 import { useObjectives } from "@/hooks/use-objectives";
@@ -404,7 +403,6 @@ export default function PomodoroPage() {
 
   const startPanel = (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 pt-6">
-      <PomodoroIdleStatus />
       <PomodoroStartMenu
         source={source}
         onSourceChange={setSource}
@@ -494,7 +492,7 @@ export default function PomodoroPage() {
   ) : null;
 
   return (
-    <AppPage feature="pomodoro" title="Pomodoro" hideHeader={hasActiveTimer}>
+    <AppPage title="Pomodoro" hideHeader={hasActiveTimer}>
       <div
         className={
           hasActiveTimer

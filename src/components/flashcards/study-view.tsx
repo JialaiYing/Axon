@@ -426,9 +426,7 @@ export function StudyView({
                   </Button>
                 </div>
               ) : (
-                <p className="text-[13px] text-muted-foreground">
-                  Flip the card, then mark Knew it (1) or Forgot (2)
-                </p>
+                <div className="h-11" aria-hidden />
               )}
               <div className="w-full">
                 <ProgressBar

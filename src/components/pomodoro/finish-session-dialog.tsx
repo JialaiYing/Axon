@@ -6,7 +6,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -29,14 +28,11 @@ export function FinishSessionDialog({
 }: FinishSessionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm" aria-describedby={undefined}>
         <DialogHeader className="mb-3">
           <DialogTitle className="text-xl font-semibold tracking-tight">
-            Work interval done
+            Are you finished?
           </DialogTitle>
-          <DialogDescription className="text-[14px] text-muted-foreground">
-            Decide what happens to this objective next.
-          </DialogDescription>
         </DialogHeader>
 
         <p
@@ -59,7 +55,7 @@ export function FinishSessionDialog({
             Keep working (+10m)
           </Button>
           <Button variant="outline" onClick={onNotYet} className="w-full shadow-none">
-            Not yet — leave on board
+            Not yet
           </Button>
         </div>
       </DialogContent>

@@ -3,10 +3,8 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { PageHeader } from "@/components/layout/page-header";
-import { FeatureIntro } from "@/components/onboarding/feature-intro";
 import { DURATION, EASE, STAGGER, enterVariants } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { OnboardingFeature } from "@/hooks/use-onboarding";
 
 interface AppPageProps {
   title: string;
@@ -14,8 +12,6 @@ interface AppPageProps {
   actions?: React.ReactNode;
   /** Optional row under the header — search, filters, view toggles. */
   toolbar?: React.ReactNode;
-  /** When set, shows a one-time Canva-style intro for this feature. */
-  feature?: OnboardingFeature;
   /** Hide the page title row (Pomodoro hides this while a timer runs). */
   hideHeader?: boolean;
   children: React.ReactNode;
@@ -32,7 +28,6 @@ export function AppPage({
   description,
   actions,
   toolbar,
-  feature,
   hideHeader = false,
   children,
   className,
@@ -50,8 +45,6 @@ export function AppPage({
       }}
       className={cn("relative", className)}
     >
-      {feature && <FeatureIntro feature={feature} />}
-
       {!hideHeader && (
         <motion.div
           variants={sectionVariants}

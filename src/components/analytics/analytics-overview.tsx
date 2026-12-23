@@ -30,7 +30,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { StreakFlame } from "@/components/ui/streak-flame";
 import { TrendBadge } from "@/components/ui/trend-badge";
-import { FeatureIntro } from "@/components/onboarding/feature-intro";
 import { useObjectives } from "@/hooks/use-objectives";
 import { usePomodoroSessions } from "@/hooks/use-pomodoro-sessions";
 import { useFlashcards } from "@/hooks/use-flashcards";
@@ -265,7 +264,7 @@ const StatCard = React.memo(function StatCard({
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: string;
-  hint: string;
+  hint?: string;
   iconClassName?: string;
   trend?: Trend;
 }) {
@@ -282,7 +281,7 @@ const StatCard = React.memo(function StatCard({
           <p className="font-mono text-xl font-semibold tabular-nums text-foreground">{value}</p>
           {trend ? <TrendBadge {...trend} /> : null}
         </div>
-        <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>
+        {hint && <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
@@ -440,7 +439,6 @@ export function AnalyticsOverview() {
 
   return (
     <>
-    <FeatureIntro feature="analytics" />
     <motion.div
       variants={container}
       initial={prefersReducedMotion ? false : "hidden"}
@@ -466,7 +464,7 @@ export function AnalyticsOverview() {
             icon={Timer}
             label="Focus time"
             value={formatHours(rangeFocusMinutes)}
-            hint={`Last ${rangeDays} days · vs prior period`}
+            hint="vs prior period"
             trend={focusRangeTrend}
           />
           <StatCard
@@ -476,20 +474,19 @@ export function AnalyticsOverview() {
             hint={
               rangeSessions.length > 0
                 ? `~${Math.round(rangeFocusMinutes / rangeSessions.length)} min average`
-                : "No sessions yet"
+                : undefined
             }
           />
           <StatCard
             icon={CheckCircle2}
             label="Objectives done"
             value={String(objectivesDone)}
-            hint={`Last ${rangeDays} days`}
           />
           <StatCard
             icon={Target}
             label="Completion rate"
             value={`${completionRate}%`}
-            hint={`${objectivesDone} of ${objectivesTouched || 0} touched`}
+            hint={`${objectivesDone} of ${objectivesTouched || 0} objectives`}
             iconClassName="text-danger"
           />
       </motion.div>
@@ -498,14 +495,12 @@ export function AnalyticsOverview() {
       <motion.div variants={item}>
         <ChartSection
           title="Focus time trend"
-          subtitle={`${formatHours(rangeFocusMinutes)} across the last ${rangeDays} days`}
         >
           {rangeSessions.length === 0 ? (
             <EmptyState
               compact
               icon={<Timer />}
               title="No focus sessions yet"
-              description={`Start a Pomodoro in the last ${rangeDays} days to see your trend here.`}
               className="min-h-[200px] p-6"
             />
           ) : (
@@ -552,14 +547,12 @@ export function AnalyticsOverview() {
         <motion.div variants={item}>
           <ChartSection
             title="Completion by priority"
-            subtitle={`${objectivesDone} finished · ${completionRate}% of touched`}
           >
             {donut.every((d) => d.value === 0) ? (
               <EmptyState
                 compact
                 icon={<CheckCircle2 />}
                 title="No completions yet"
-                description="Finish objectives to see the priority mix."
                 className="min-h-[180px] p-4"
               />
             ) : (
@@ -659,7 +652,7 @@ export function AnalyticsOverview() {
         <>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
             <motion.div variants={item}>
-              <ChartSection title="Peak hours" subtitle="When you focus, by time of day">
+              <ChartSection title="Peak hours">
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={hours} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
@@ -674,7 +667,7 @@ export function AnalyticsOverview() {
               </ChartSection>
             </motion.div>
             <motion.div variants={item}>
-              <ChartSection title="Weekly rhythm" subtitle="Focus minutes by day of week">
+              <ChartSection title="Weekly rhythm">
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={weekdays} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
@@ -707,13 +700,13 @@ export function AnalyticsOverview() {
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
             <motion.div variants={item}>
-              <ChartSection title="Focus by subject" subtitle="Where your study time goes">
+              <ChartSection title="Focus by subject">
                 {subjects.length === 0 ? (
                   <EmptyState
                     compact
                     icon={<BookOpen />}
                     title="No subject data yet"
-                    description="Link timers to objectives with subjects to break down focus time."
+                    description="Run a timer on an objective that has a subject."
                     className="min-h-[160px] p-4"
                   />
                 ) : (
@@ -743,13 +736,13 @@ export function AnalyticsOverview() {
               </ChartSection>
             </motion.div>
             <motion.div variants={item}>
-              <ChartSection title="Flashcard performance" subtitle="All-time recall across your sets">
+              <ChartSection title="Flashcard performance" subtitle="All time">
                 <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4">
                   {[
-                    { icon: Target, label: "Accuracy", value: `${cardStats.accuracy}%`, hint: `${cardStats.attempts} total reviews`, tint: true },
+                    { icon: Target, label: "Accuracy", value: `${cardStats.accuracy}%`, hint: `${cardStats.attempts} reviews`, tint: true },
                     { icon: Sparkles, label: "Mastered", value: String(cardStats.mastered), hint: "80%+ with 3+ reviews" },
-                    { icon: Layers, label: "Cards", value: String(totalCards), hint: `Across ${sets.length} set${sets.length === 1 ? "" : "s"}` },
-                    { icon: BookOpen, label: "Sets", value: String(sets.length), hint: "Total created" },
+                    { icon: Layers, label: "Cards", value: String(totalCards) },
+                    { icon: BookOpen, label: "Sets", value: String(sets.length) },
                   ].map((entry) => (
                     <div key={entry.label} className="py-1">
                       <div className="flex items-center gap-2">
@@ -762,7 +755,9 @@ export function AnalyticsOverview() {
                         <p className="text-[14px] font-medium text-muted-foreground">{entry.label}</p>
                       </div>
                       <p className="mt-2 font-mono text-xl font-semibold tabular-nums text-foreground">{entry.value}</p>
-                      <p className="mt-0.5 text-[14px] text-muted-foreground">{entry.hint}</p>
+                      {entry.hint && (
+                        <p className="mt-0.5 text-[14px] text-muted-foreground">{entry.hint}</p>
+                      )}
                     </div>
                   ))}
                 </div>

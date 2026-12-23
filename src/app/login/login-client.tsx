@@ -54,25 +54,9 @@ export default function LoginClient() {
               wordmarkClassName="text-[15px] font-medium tracking-tight text-foreground"
             />
           </Link>
-          {mode === "signin" ? (
-            <>
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-                Welcome back
-              </h1>
-              <p className="max-w-[280px] text-[13px] leading-relaxed text-muted-foreground">
-                Sign in to open your dashboard and sync across devices.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-                Create your account
-              </h1>
-              <p className="max-w-[280px] text-[13px] leading-relaxed text-muted-foreground">
-                Free account required — then your workspace syncs on any device. No credit card.
-              </p>
-            </>
-          )}
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+            {mode === "signin" ? "Welcome back" : "Create your account"}
+          </h1>
         </div>
 
         <AuthForm

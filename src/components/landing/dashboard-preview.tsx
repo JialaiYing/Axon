@@ -161,7 +161,7 @@ function PreviewBody() {
             label: "Streak",
             value: `${DEMO_STREAK}`,
             suffix: " days",
-            hint: "Keep it going",
+            hint: "",
             icon: <StreakFlame days={DEMO_STREAK} size="sm" animated={false} />,
           },
           {

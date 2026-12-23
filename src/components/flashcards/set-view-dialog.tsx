@@ -5,7 +5,6 @@ import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -110,12 +109,9 @@ export function SetViewDialog({
   return (
     <>
       <Dialog open={!!set} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-xl">
+        <DialogContent className="max-w-xl" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>Edit set</DialogTitle>
-            <DialogDescription>
-              Change title and cards. Editing text keeps each card&apos;s review schedule.
-            </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 rounded-md border border-border/50 p-3 light:border-border">

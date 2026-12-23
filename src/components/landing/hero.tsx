@@ -42,7 +42,7 @@ export function Hero() {
             variants={enterVariants(10)}
             transition={{ duration: DURATION.section, ease: EASE }}
           >
-            <LandingEyebrow>The study system</LandingEyebrow>
+            <LandingEyebrow>Study planner</LandingEyebrow>
           </motion.div>
 
           <motion.div
@@ -58,8 +58,7 @@ export function Hero() {
             transition={{ duration: DURATION.section, ease: EASE }}
           >
             <LandingLead className="mx-auto mt-5 max-w-md">
-              One place to plan objectives, focus deeply, and review with spaced
-              flashcards.
+              Plan your work, stay focused, and review your flashcards in one place.
             </LandingLead>
           </motion.div>
 
@@ -92,7 +91,7 @@ export function Hero() {
             transition={{ duration: DURATION.section, ease: EASE }}
             className="mt-4 font-mono text-[11px] text-muted-foreground"
           >
-            Free account · no credit card · sync included.
+            Free account. No credit card needed.
           </motion.p>
         </motion.div>
 

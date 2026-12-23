@@ -277,7 +277,7 @@ export function FlashcardsSection() {
 
   if (!hydrated) {
     return (
-      <AppPage title="Flashcards" feature="flashcards">
+      <AppPage title="Flashcards">
         <Skeleton className="h-[calc(100dvh-16rem)] min-h-[420px] w-full rounded-md" />
       </AppPage>
     );
@@ -289,7 +289,6 @@ export function FlashcardsSection() {
     <>
       <AppPage
         title="Flashcards"
-        feature="flashcards"
         hideHeader={inSession}
         actions={
           !inSession ? (
@@ -557,10 +556,7 @@ function LibraryCreateBar({
   onNewSet: (folderId?: string) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-border/40 px-0 py-3 light:border-border">
-      <p className="min-w-0 truncate text-[14px] text-muted-foreground">
-        {folder ? `Inside ${folder.title}` : "Folders and unfiled sets"}
-      </p>
+    <div className="flex items-center justify-end border-t border-border/40 px-0 py-3 light:border-border">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

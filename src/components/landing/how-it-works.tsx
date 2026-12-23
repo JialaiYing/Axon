@@ -13,30 +13,30 @@ import {
 const STEPS = [
   {
     id: "capture",
-    title: "Capture on the Board",
+    title: "Capture on the board",
     description:
-      "Add objectives with subjects and priorities. The board is your to-do list — nothing disappears into a notebook.",
+      "Create and add tasks to watch your progress.",
     icon: <LayoutGrid className="h-5 w-5" aria-hidden />,
   },
   {
     id: "schedule",
     title: "Schedule the week",
     description:
-      "Drop work onto the calendar so each day has a real plan, not a vague hope to study later.",
+      "Schedule your tasks and other events to stay up to date.",
     icon: <Calendar className="h-5 w-5" aria-hidden />,
   },
   {
     id: "focus",
-    title: "Protect the session",
+    title: "Start a focus timer",
     description:
-      "Run a Pomodoro tied to an objective. The timer keeps the block honest when distractions show up.",
+      "Pick a task, start the timer, and get to work.",
     icon: <Timer className="h-5 w-5" aria-hidden />,
   },
   {
     id: "review",
     title: "Review what's due",
     description:
-      "Flashcards use Leitner spaced repetition. Study surfaces cards that are due — no set pick required.",
+      "Study the flashcards you need to see today.",
     icon: <Layers className="h-5 w-5" aria-hidden />,
   },
 ];
@@ -47,9 +47,9 @@ export function HowItWorks() {
       <LandingContainer>
         <ScrollReveal className="mb-10 md:mb-14">
           <LandingHeader
-            eyebrow="The loop"
-            title="One system for the whole session."
-            description="Board → calendar → focus → spaced review. Rebuild your setup once, then run the loop."
+            eyebrow="How it works"
+            title="From to-do list to test day."
+            description="Here's how to use Axon to get through your week."
           />
         </ScrollReveal>
 

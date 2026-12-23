@@ -67,10 +67,7 @@ export function TimerNotificationsWatcher() {
           : phase === "long-break"
             ? "Long break over"
             : "Break over";
-      const message =
-        phase === "work"
-          ? `"${timer.label}" — start a break or skip to the next work interval.`
-          : `"${timer.label}" — ready for the next work interval.`;
+      const message = timer.label;
 
       // OS alert only when the tab is in the background (browser.ts).
       const browserNote = showBrowserNotification(title, {

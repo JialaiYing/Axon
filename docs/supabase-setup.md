@@ -426,7 +426,7 @@ Click that row to force **Sync now**. Settings also has a **Sync now** button wh
 3. Conflicts use **last-write-wins** based on each item’s `updatedAt`.
 4. After local edits, a **debounced push** (~1.2s) upserts to Supabase.
 5. About every **60 seconds** (while the tab is visible), Axon **pulls** so other devices’ changes show up.
-6. These stay **local-only** and never sync: calendar view mode, Pomodoro display mode, hidden objective IDs, onboarding “seen” flags (for now).
+6. These stay **local-only** and never sync: calendar view mode, Pomodoro display mode, hidden objective IDs.
 
 Synced collections:
 

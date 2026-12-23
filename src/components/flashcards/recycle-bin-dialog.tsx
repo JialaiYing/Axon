@@ -85,8 +85,7 @@ export function FlashcardsRecycleBinDialog({
               <div className="min-w-0">
                 <DialogTitle>Recycle bin</DialogTitle>
                 <DialogDescription>
-                  Folders and sets you deleted. Anything left here is permanently deleted after 30
-                  days.
+                  Deleted permanently after 30 days.
                 </DialogDescription>
               </div>
               {sorted.length > 0 ? (

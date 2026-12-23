@@ -57,8 +57,7 @@ Once signed in, data still lives primarily in `localStorage` (via `useLocalStora
 - `axon:pomodoro:timers`, `axon:pomodoro:sessions`
 - `axon:goals`, `axon:goals:history`, `axon:goals:meta`
 - `axon:progress:v1` — XP/level/rank/streaks
-- `axon:onboarding:seen` (device-local, not synced)
-- Device-local, not synced: calendar view mode, Pomodoro display mode, onboarding tour state.
+- Device-local, not synced: calendar view mode, Pomodoro display mode.
 
 ## 5. Design system
 
@@ -83,7 +82,7 @@ Dark is default; light mode is a Settings toggle for the `(app)` shell only — 
 | **Analytics** | Focus trend, completion, streak-heatmap-style charts; a "More insights" toggle reveals extra charts. Focus-by-subject bars use the shared subject color map (`colorForSubject`). Focus-time trend chip compares the selected range to the prior equal window. No generated advice text lives here. |
 | **Goals** | Fixed system targets: complete **3 objectives today** and **15 this week** (auto-updated from real completions). Optional personal goals remain for manual tracking, auto-reset at midnight/Monday with a real consecutive-period streak (not progress-as-streak). No user-editable study targets; no insight blurb. |
 | **Rank / Progress** | 10 named ranks × 3 tiers each (Novice → Polymath), 30 levels total. XP from: completing an objective (priority-weighted 25/50/85/130, up to +25% early-completion bonus, up to +50% streak bonus), a focus session (`max(8, minutes × 1.2)`), and a flat +15/day activity bonus. Cosmetic unlocks: dark-only app palettes — starters at L1 (Axon, Tokyo Night, Nord); gated Everforest L3 / Gruvbox L7 / Rosé Pine L13. Unlock ≠ auto-equip; equip in Settings → Appearance. Specs: `theme-palettes.md`. |
-| **Settings** | Single-file page: Profile, Appearance (light/dark + unlocked dark palette picker), Data & privacy (sync status, delete account), Focus Mode toggle, Notifications, Feature tips reset, Homepage link. Explanatory body copy under blocks cut to essentials (M1). |
+| **Settings** | Single-file page: Profile, Appearance (light/dark + unlocked dark palette picker), Data & privacy (sync status, delete account), Focus Mode toggle, Notifications, Homepage link. Explanatory body copy under blocks cut to essentials (M1). |
 
 ## 7. Security & deploy posture
 

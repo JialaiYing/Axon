@@ -22,11 +22,7 @@ export default function AppRouteError({
         <AlertTriangle className="h-6 w-6" />
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-foreground">This section hit a recoverable error</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The rest of Axon is still running. Try reloading this section; if it keeps happening, the
-          console will show the exact component error.
-        </p>
+        <h2 className="text-lg font-semibold text-foreground">Something went wrong</h2>
       </div>
       <Button onClick={reset}>
         <RotateCcw className="h-4 w-4" />

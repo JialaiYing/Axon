@@ -103,7 +103,7 @@ export function TimerFullscreenOverlay({
         setLeaveHint(true);
         if (wasRunningRef.current) onPause();
         const note = showBrowserNotification("Come back to Focus Mode", {
-          body: `"${timer!.label}" was paused — switch back to Axon to keep going.`,
+          body: `"${timer!.label}" is paused.`,
           tag: `focus-leave-${timer!.id}`,
           requireInteraction: true,
         });
@@ -220,7 +220,7 @@ export function TimerFullscreenOverlay({
                     exit={{ opacity: 0 }}
                     className="text-[14px] font-medium text-warning"
                   >
-                    Session paused — come back to keep focusing.
+                    Session paused
                   </motion.p>
                 )}
               </AnimatePresence>
@@ -239,8 +239,7 @@ export function TimerFullscreenOverlay({
           <DialogHeader className="mb-3">
             <DialogTitle className="text-xl font-semibold tracking-tight">Welcome back</DialogTitle>
             <DialogDescription className="text-[14px] text-muted-foreground">
-              You left Axon during Focus Mode, so the timer was paused. Resume when you&apos;re
-              ready.
+              Your timer paused when you left.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-1 flex flex-col gap-2">

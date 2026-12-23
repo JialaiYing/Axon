@@ -31,7 +31,7 @@ export function DependencyPicker({
           <GitBranch className="h-3.5 w-3.5 text-muted" />
           Blocked by
         </Label>
-        <p className="text-xs text-muted-foreground">No other objectives to depend on yet.</p>
+        <p className="text-xs text-muted-foreground">No other objectives.</p>
       </div>
     );
   }

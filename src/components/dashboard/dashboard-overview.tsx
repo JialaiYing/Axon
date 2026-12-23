@@ -16,7 +16,6 @@ import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StreakFlame } from "@/components/ui/streak-flame";
 import { TrendBadge } from "@/components/ui/trend-badge";
-import { FeatureIntro } from "@/components/onboarding/feature-intro";
 import { TodayAgendaPanel } from "@/components/dashboard/today-agenda-panel";
 import { useObjectives } from "@/hooks/use-objectives";
 import { usePomodoroSessions } from "@/hooks/use-pomodoro-sessions";
@@ -87,7 +86,7 @@ const StatCell = React.memo(function StatCell({
   label: string;
   value: number;
   suffix?: string;
-  hint: string;
+  hint?: string;
   iconClassName?: string;
   trend?: Trend;
   className?: string;
@@ -107,7 +106,7 @@ const StatCell = React.memo(function StatCell({
           </p>
           {trend ? <TrendBadge {...trend} /> : null}
         </div>
-        <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>
+        {hint && <p className="mt-1 text-[14px] text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
@@ -282,7 +281,6 @@ export function DashboardOverview() {
 
   return (
     <>
-      <FeatureIntro feature="dashboard" />
       <motion.div
         initial={prefersReducedMotion ? false : "hidden"}
         animate="visible"
@@ -331,7 +329,6 @@ export function DashboardOverview() {
               label: "Streak",
               value: streak,
               suffix: streak === 1 ? " day" : " days",
-              hint: streak > 0 ? "Keep it going" : "Finish a session to start one",
               iconNode: <StreakFlame days={streak} size="lg" />,
             },
             {
@@ -339,7 +336,7 @@ export function DashboardOverview() {
               label: "Focus today",
               value: todayFocusMinutes,
               suffix: " min",
-              hint: `${todaySessions.length} session${todaySessions.length === 1 ? "" : "s"} today · vs yesterday`,
+              hint: `${todaySessions.length} session${todaySessions.length === 1 ? "" : "s"} · vs yesterday`,
               iconClassName: "text-muted",
               trend: focusTrend,
             },
@@ -347,10 +344,7 @@ export function DashboardOverview() {
               icon: ListTodo,
               label: "Open today",
               value: openTodayCount,
-              hint:
-                openTodayCount === 0
-                  ? "Nothing overdue or due"
-                  : "Overdue + due today",
+              hint: "Overdue + due today",
               iconClassName: "text-muted",
             },
           ].map((cell, index) => (
@@ -358,7 +352,6 @@ export function DashboardOverview() {
           ))}
         </div>
 
-        <FeatureIntro feature="gamification" />
         <RankStrip
           rankLabel={rank.label}
           rankIndex={rank.rankIndex}

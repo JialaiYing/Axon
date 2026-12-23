@@ -3,13 +3,12 @@ import type { KanbanStatus, Priority } from "@/types";
 export interface KanbanColumnDef {
   id: KanbanStatus;
   title: string;
-  description: string;
 }
 
 export const KANBAN_COLUMNS: KanbanColumnDef[] = [
-  { id: "todo", title: "To Go Queue", description: "Not started yet" },
-  { id: "in-progress", title: "In Progress", description: "Currently working" },
-  { id: "done", title: "Finished", description: "Completed objectives" },
+  { id: "todo", title: "To Go Queue" },
+  { id: "in-progress", title: "In Progress" },
+  { id: "done", title: "Finished" },
 ];
 
 export const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [

@@ -51,18 +51,17 @@ const BULLETS = [
   {
     icon: <StreakFlame days={DEMO.currentStreak} size="sm" animated={false} className="mt-0.5 shrink-0" />,
     title: "Daily streaks",
-    description: "Tracked from real focus days, not empty check-ins.",
+    description: "Focus every day to keep your streak alive.",
   },
   {
     icon: <Target className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />,
-    title: "Daily clear · 3 objectives",
-    description: "A fixed study target that updates when you finish work on the board.",
+    title: "Daily goal",
+    description: "Finish three tasks a day to hit your target.",
   },
   {
     icon: <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-warning/55" aria-hidden />,
     title: "Rank and XP",
-    description:
-      "Earned from finished work. Quiet dark palettes unlock by level — you equip them in Settings; unlock never auto-applies.",
+    description: "Level up to unlock new color themes.",
   },
 ];
 
@@ -117,7 +116,7 @@ function RankPreview() {
         </div>
 
         <p className="mt-3 text-[13px] text-muted-foreground">
-          {DEMO.lifetimeXp.toLocaleString()} lifetime XP · click a palette to preview it here.
+          {DEMO.lifetimeXp.toLocaleString()} lifetime XP. Click a palette to try it out.
         </p>
 
         <div
@@ -187,21 +186,18 @@ function RankPreview() {
             label: "Current streak",
             value: `${DEMO.currentStreak}`,
             suffix: " days",
-            hint: "Consecutive active days",
             icon: <StreakFlame days={DEMO.currentStreak} size="sm" animated={false} />,
           },
           {
             label: "Longest streak",
             value: `${DEMO.longestStreak}`,
             suffix: " days",
-            hint: "Personal best",
             icon: <StreakFlame days={DEMO.longestStreak} size="sm" animated={false} />,
           },
           {
             label: "Intervals",
             value: `${DEMO.intervals}`,
             suffix: "",
-            hint: "All-time completed",
             icon: <Repeat className="h-3.5 w-3.5 text-muted" aria-hidden />,
           },
         ].map((cell, index) => (
@@ -221,7 +217,6 @@ function RankPreview() {
                 {cell.value}
                 <span className="text-sm font-medium text-muted-foreground">{cell.suffix}</span>
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{cell.hint}</p>
             </div>
           </div>
         ))}
@@ -231,7 +226,6 @@ function RankPreview() {
       <section className="space-y-3 px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
           <h3 className="text-[13px] font-semibold text-foreground">Rank ladder</h3>
-          <p className="text-[12px] text-muted-foreground">10 ranks · 3 tiers each · 30 levels</p>
         </div>
         <div className="space-y-1">
           {RANK_NAMES.slice(0, 5).map((name, rankIndex) => {
@@ -317,8 +311,8 @@ export function ProgressMotivation() {
           <ScrollReveal>
             <LandingHeader
               eyebrow="Progress"
-              title="Motivation from finished work."
-              description="Streaks, a fixed daily clear, and rank update when you complete real sessions and objectives — not check-ins."
+              title="Watch your work add up."
+              description="Finish tasks and focus sessions to earn XP and rank up."
             />
             <ScrollRevealGroup className="mt-8 space-y-0 divide-y divide-border/50 border-y border-border/50">
               {BULLETS.map((bullet) => (

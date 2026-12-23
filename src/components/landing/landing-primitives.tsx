@@ -187,36 +187,6 @@ export function ProductChrome({
   );
 }
 
-/**
- * Seamless hairline-divided grid — a border-and-background sandwich where the
- * 1px gaps between cells read as dividers. Children supply their own
- * `bg-background`/`bg-surface` fill and padding so density can vary per use
- * (product tiles vs. stat tiles vs. principle tiles).
- */
-export function HairlineGrid({
-  children,
-  className,
-  cols = 2,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  cols?: 2 | 3 | 4;
-}) {
-  return (
-    <div
-      className={cn(
-        "grid gap-px overflow-hidden rounded-lg border border-border bg-white/[0.06]",
-        cols === 2 && "grid-cols-1 sm:grid-cols-2",
-        cols === 3 && "grid-cols-1 sm:grid-cols-3",
-        cols === 4 && "grid-cols-2 sm:grid-cols-4",
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
 /** Primary marketing CTA — flat accent, no lift/scale (Linear/Vercel style). */
 export const landingPrimaryCtaClassName =
   "h-10 rounded-md border-0 bg-accent px-5 text-sm font-medium text-accent-foreground shadow-none hover:translate-y-0 hover:scale-100 hover:bg-accent/90 hover:shadow-none active:scale-[0.98]";

@@ -43,7 +43,6 @@ src/
 │   ├── auth/                    # AuthProvider, AuthForm, ProfileMenu
 │   ├── sync/                    # SyncProvider for cloud sync
 │   ├── providers/               # AppProviders (Auth + Sync stack)
-│   ├── onboarding/              # Feature intro tours
 │   ├── dashboard/               # Dashboard overview component
 │   ├── kanban/                  # Objective board, cards, dialogs
 │   ├── calendar/                # Month/week/day views
@@ -61,7 +60,6 @@ src/
 │   ├── use-pomodoro-sessions.ts # Session history (key: axon:pomodoro:sessions)
 │   ├── use-calendar-state.ts    # Calendar view prefs (device-local only)
 │   ├── use-notifications.ts     # Browser notifications
-│   ├── use-onboarding.ts        # Tour state (key: axon:onboarding:seen)
 │   ├── use-user-stats.ts        # Computed stats (XP, streaks, rank)
 │   └── use-objectives.ts        # ← Core data hook (used by Kanban + Calendar)
 ├── lib/
@@ -117,7 +115,6 @@ src/
 - `axon:goals:history` — Closed-period goal data
 - `axon:goals:meta` — Singleton: current period keys
 - `axon:progress:v1` — Singleton: XP, level, rank, streaks, productivity
-- `axon:onboarding:seen` — Tour state (device-local, not synced)
 
 ### 2. Domain Hooks Pattern
 
@@ -165,7 +162,6 @@ These hooks are the **API** for feature components. Business logic lives here, n
 **Device-local prefs (not synced):**
 - Calendar view mode (month/week/day)
 - Pomodoro display mode (ring/blob)
-- Onboarding tour state
 
 ### 5. Page Structure (Thin Pages, Fat Components)
 
@@ -412,7 +408,7 @@ Landing page (`/`) is separate from `(app)` shell.
 3. **No mock data** — Analytics, goals, and dashboards read from real objectives and sessions.
 4. **Dark by default, light mode in Settings** — the `(app)` dashboard supports both via `data-theme`; the `/` homepage is always dark.
 5. **Composite user IDs** — Objectives use `(user_id, id)` composite keys in Supabase; browser generates IDs.
-6. **Device-local prefs** — Calendar view, pomodoro display mode, onboarding state stay device-local (not synced).
+6. **Device-local prefs** — Calendar view, pomodoro display mode stay device-local (not synced).
 7. **Last-write-wins sync** — Conflict resolution uses `updatedAt` timestamp; later write wins.
 8. **No graceful degradation today** — missing Supabase env vars make the dashboard completely inaccessible (perpetual redirect to `/login`); there is no offline-only mode currently.
 

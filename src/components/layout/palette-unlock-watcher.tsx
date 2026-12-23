@@ -83,7 +83,7 @@ export function PaletteUnlockWatcher() {
       }
 
       const title = "Palette unlocked";
-      const message = `"${palette.name}" is available — open Appearance in Settings to equip it.`;
+      const message = `${palette.name} is ready to use.`;
 
       addNotification({
         timerId: dedupeId,

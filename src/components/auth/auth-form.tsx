@@ -105,7 +105,6 @@ export function AuthForm({
               id="auth-name"
               type="text"
               autoComplete="nickname"
-              placeholder="What should we call you?"
               maxLength={60}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}

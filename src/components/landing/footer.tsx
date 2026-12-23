@@ -35,8 +35,7 @@ export function Footer() {
               />
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              A distraction-free study command center. Free account required to use
-              the app — data syncs across your devices once you’re signed in.
+              Sign up for free and keep your study plan synced across your devices.
             </p>
           </div>
 
@@ -52,11 +51,6 @@ export function Footer() {
                 <li>
                   <Link href="/#progress" className={linkClass}>
                     Progress
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#trust" className={linkClass}>
-                    Principles
                   </Link>
                 </li>
               </ul>
@@ -102,8 +96,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-border/60 pt-6 font-mono text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Axon. Built for focus.</p>
-          <p>Free account · sync included</p>
+          <p>© {year} Axon</p>
+          <p>Free account required</p>
         </div>
       </LandingContainer>
     </footer>

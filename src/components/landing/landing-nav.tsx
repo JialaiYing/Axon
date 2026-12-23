@@ -16,8 +16,6 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { label: "How it works", href: "/#how-it-works", sectionId: "how-it-works" },
   { label: "Progress", href: "/#progress", sectionId: "progress" },
-  { label: "Principles", href: "/#trust", sectionId: "trust" },
-  { label: "FAQ", href: "/#faq", sectionId: "faq" },
 ];
 
 export function LandingNav() {

@@ -225,9 +225,6 @@ export function TodayAgendaPanel({
               <p className="text-[18px] font-semibold tracking-tight text-foreground sm:text-[20px]">
                 Clear day
               </p>
-              <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-muted-foreground">
-                Add an objective on the board or start a focus block.
-              </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link

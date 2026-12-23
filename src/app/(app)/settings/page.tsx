@@ -10,9 +10,7 @@ import {
   Home,
   Moon,
   Palette,
-  RotateCcw,
   Shield,
-  Sparkles,
   Sun,
   Trash2,
   UserRound,
@@ -29,7 +27,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useOnboarding } from "@/hooks/use-onboarding";
 import { useFocusPreferences } from "@/hooks/use-focus-preferences";
 import { useDisplayName } from "@/hooks/use-display-name";
 import { useUserStats } from "@/hooks/use-user-stats";
@@ -124,7 +121,6 @@ function ToggleRow({
 }
 
 export default function SettingsPage() {
-  const { resetAll, markAllSeen } = useOnboarding();
   const { preferences: focusPreferences, updatePreferences: updateFocusPreferences } =
     useFocusPreferences();
   const { displayName, setDisplayName } = useDisplayName();
@@ -142,7 +138,6 @@ export default function SettingsPage() {
   const [prefEnabled, setPrefEnabled] = React.useState(false);
   const [dueSoonEnabled, setDueSoonEnabled] = React.useState(false);
   const [missedScheduleEnabled, setMissedScheduleEnabled] = React.useState(true);
-  const [tourReset, setTourReset] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deleteBusy, setDeleteBusy] = React.useState(false);
   const [deleteError, setDeleteError] = React.useState<string | null>(null);
@@ -336,7 +331,7 @@ export default function SettingsPage() {
                                 "cursor-not-allowed opacity-50 hover:bg-transparent"
                             )}
                           >
-                            <div className="mb-2 flex items-center gap-2">
+                            <div className="flex items-center gap-2">
                               <span
                                 className="flex h-7 w-10 shrink-0 overflow-hidden rounded-sm border border-border/50"
                                 aria-hidden
@@ -360,11 +355,7 @@ export default function SettingsPage() {
                                       <span className="shrink-0 text-[11px] font-medium text-foreground">
                                         Active
                                       </span>
-                                    ) : (
-                                      <span className="shrink-0 text-[11px] text-muted-foreground">
-                                        Unlocked
-                                      </span>
-                                    )
+                                    ) : null
                                   ) : (
                                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                                       Lvl {palette.unlockLevel}
@@ -373,7 +364,6 @@ export default function SettingsPage() {
                                 </div>
                               </div>
                             </div>
-                            <p className="text-[12px] text-muted-foreground">{palette.description}</p>
                           </button>
                         );
                       })}
@@ -405,7 +395,6 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               <SettingBlock icon={Shield} title="Data & privacy">
                 <p className="text-[13px] leading-relaxed text-muted-foreground">
-                  Study data syncs to your account via Supabase (RLS). We do not sell personal data.{" "}
                   <Link
                     href="/privacy"
                     className="underline decoration-border underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground"
@@ -419,10 +408,6 @@ export default function SettingsPage() {
                   >
                     Terms of Use
                   </Link>
-                </p>
-                <p className="mt-2 text-[12px] text-muted-foreground">
-                  Device-local only (not synced): calendar view, Pomodoro display mode, feature tips
-                  seen.
                 </p>
                 {configured && user && (
                   <p className="mt-2 text-[12px] text-muted-foreground">
@@ -464,17 +449,11 @@ export default function SettingsPage() {
                     </Button>
                   </div>
                 )}
-                {user && (
-                  <p className="mt-2 text-[12px] text-muted-foreground">
-                    Sign out clears synced data from this browser. Delete account permanently removes
-                    your cloud account, synced rows, and flashcard images.
-                  </p>
-                )}
               </SettingBlock>
 
               <SettingBlock icon={Focus} title="Focus Mode">
                 <p className="mb-3 text-[12px] text-muted-foreground">
-                  Leaving the tab pauses your session — browsers can&apos;t block other sites.
+                  Leaving the tab pauses your session.
                 </p>
                 <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <div className="space-y-1">
@@ -581,7 +560,7 @@ export default function SettingsPage() {
                 </div>
                 {!notificationsSupported ? (
                   <p className="text-[12px] text-muted-foreground">
-                    This browser does not support the Notification API.
+                    Not supported in this browser.
                   </p>
                 ) : permission === "denied" ? (
                   <p className="text-[12px] text-warning">
@@ -589,7 +568,6 @@ export default function SettingsPage() {
                   </p>
                 ) : prefEnabled && permission === "granted" ? (
                   <div className="flex flex-wrap gap-2">
-                    <p className="w-full text-[12px] text-success">Desktop alerts are on.</p>
                     <Button
                       type="button"
                       variant="outline"
@@ -597,7 +575,7 @@ export default function SettingsPage() {
                       className="shadow-none"
                       onClick={disableNotifications}
                     >
-                      Turn off
+                      Turn off desktop alerts
                     </Button>
                   </div>
                 ) : (
@@ -610,32 +588,6 @@ export default function SettingsPage() {
                     <Bell className="h-3.5 w-3.5" />
                     Enable desktop alerts
                   </Button>
-                )}
-              </SettingBlock>
-
-              <SettingBlock icon={Sparkles} title="Feature tips">
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="shadow-none"
-                    onClick={() => {
-                      resetAll();
-                      setTourReset(true);
-                    }}
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Replay tips
-                  </Button>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => markAllSeen()}>
-                    Dismiss all
-                  </Button>
-                </div>
-                {tourReset && (
-                  <p className="mt-2 text-[12px] text-muted-foreground">
-                    Tips reset — visit any page to see its tip again.
-                  </p>
                 )}
               </SettingBlock>
 
@@ -657,9 +609,7 @@ export default function SettingsPage() {
           <DialogHeader>
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>
-              This permanently deletes your Axon account, cloud-synced study rows, and flashcard
-              images stored for your account. This browser&apos;s local copy is cleared too. This
-              cannot be undone.
+              This permanently deletes your account and all your study data. It can&apos;t be undone.
             </DialogDescription>
           </DialogHeader>
           {deleteError && <p className="text-sm text-danger">{deleteError}</p>}

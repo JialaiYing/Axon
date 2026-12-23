@@ -65,8 +65,7 @@ export function RecycleBinDialog({
               <div className="min-w-0">
                 <DialogTitle>Recycle bin</DialogTitle>
                 <DialogDescription>
-                  Finished objectives you sent here, or that aged out automatically. Anything left
-                  here is permanently deleted after 30 days.
+                  Deleted permanently after 30 days.
                 </DialogDescription>
               </div>
               {sorted.length > 0 ? (

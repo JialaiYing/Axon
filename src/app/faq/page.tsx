@@ -7,7 +7,7 @@ import { Footer } from "@/components/landing/footer";
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Frequently asked questions about Axon — study dashboard, accounts, sync, and AI.",
+    "Common questions about Axon.",
 };
 
 export default function FAQPage() {
@@ -21,9 +21,6 @@ export default function FAQPage() {
             <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
               Frequently Asked Questions
             </h1>
-            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground md:text-base">
-              Straight answers about accounts, sync, AI, and how Axon keeps your study data safe.
-            </p>
             <div className="mt-12 text-left md:mt-14">
               <FAQContent />
             </div>

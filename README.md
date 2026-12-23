@@ -98,7 +98,7 @@ App routes under `(app)` are gated by `RequireAuth` — unauthenticated visitors
 ## Project status
 
 - [x] Core study features (Kanban, Calendar, Flashcards, Pomodoro, Analytics, Goals, XP)
-- [x] Focus Mode + session summary + per-page onboarding tips
+- [x] Focus Mode + session summary
 - [x] Dedicated Rank/Progress page with the full level ladder
 - [x] Required Supabase auth/sync with RLS
 - [x] Login page, dark/light theme, personal goals, unlockable backgrounds

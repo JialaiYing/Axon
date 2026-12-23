@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Axon — Study smarter, stay consistent";
+export const alt = "Axon: Study smarter, stay consistent";
 
 export default async function OpengraphImage() {
   const logoData = await readFile(join(process.cwd(), "public/axon_icon_only.png"));

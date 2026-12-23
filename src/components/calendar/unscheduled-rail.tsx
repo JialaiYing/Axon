@@ -140,7 +140,7 @@ export function UnscheduledRail({
             <div className="flex max-h-72 flex-col overflow-y-auto px-2.5 py-1.5">
               {unscheduled.length === 0 ? (
                 <p className="px-1 py-3.5 text-center text-[12px] text-muted-foreground">
-                  Everything active is on the Calendar.
+                  Everything is scheduled.
                 </p>
               ) : (
                 <div className="divide-y divide-border/60 light:divide-border">
@@ -155,9 +155,6 @@ export function UnscheduledRail({
                 </div>
               )}
             </div>
-            <p className="border-t border-border/50 px-3.5 py-2 text-[12px] text-muted-foreground">
-              Drag onto a day to schedule, or use Schedule.
-            </p>
           </motion.div>
         )}
       </AnimatePresence>

@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -105,10 +104,9 @@ export function CreateSetDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>New flashcard set</DialogTitle>
-          <DialogDescription>Add cards to the set after creating it.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -219,7 +217,6 @@ export function CreateSetDialog({
               id="set-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What does this set cover?"
               rows={2}
               maxLength={200}
             />

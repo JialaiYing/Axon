@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, Clock3 } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -202,12 +202,6 @@ export function SchedulePopover({
                   />
                 </div>
               </div>
-              {objective.estimatedStudyTime ? (
-                <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Clock3 className="h-3 w-3" />
-                  Estimated {objective.estimatedStudyTime}m is used as the default block length.
-                </p>
-              ) : null}
               {error && <p className="text-xs text-danger">{error}</p>}
             </div>
 

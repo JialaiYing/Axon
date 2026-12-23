@@ -41,11 +41,10 @@ export type GridLayoutMode = "icons" | "list";
 const LAYOUT_OPTIONS: {
   id: GridLayoutMode;
   label: string;
-  description: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "icons", label: "Icons", description: "Cover tiles", icon: LayoutGrid },
-  { id: "list", label: "List", description: "Name and details", icon: List },
+  { id: "icons", label: "Icons", icon: LayoutGrid },
+  { id: "list", label: "List", icon: List },
 ];
 
 interface FlashcardsGridLibraryProps {
@@ -232,12 +231,7 @@ export function FlashcardsGridLibrary({
                   >
                     <span className="flex items-center gap-2">
                       <Icon className="h-3.5 w-3.5" />
-                      <span className="flex flex-col">
-                        <span>{option.label}</span>
-                        <span className="text-[12px] text-muted-foreground">
-                          {option.description}
-                        </span>
-                      </span>
+                      {option.label}
                     </span>
                     {selected ? <Check className="h-3.5 w-3.5 text-accent" /> : null}
                   </DropdownMenuItem>
@@ -269,11 +263,6 @@ export function FlashcardsGridLibrary({
             <EmptyState
               icon={<Layers strokeWidth={1.5} />}
               title={folder ? "No sets in this folder" : "No folders or sets yet"}
-              description={
-                folder
-                  ? "Use Create below to add a set, or drag one here from another folder."
-                  : "Use Create below to add a folder or an unfiled set."
-              }
               className="min-h-[min(50vh,28rem)]"
             />
           ) : layout === "icons" ? (
