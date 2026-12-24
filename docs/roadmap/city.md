@@ -17,17 +17,19 @@ An earlier draft of this idea was dropped (`opinions.md`, `product-requirements.
 | Phase | Status | Finished | Notes |
 |---|---|---|---|
 | 0. Make the foundations safe | Done | 2026-12-23, `163e76c` | See "Notes for later phases" under Phase 0 |
-| 1. City rules | Done | 2026-12-23 | See "Notes for later phases" under Phase 1 |
-| 2. Drawing the city | Not started | | |
+| 1. City rules | Done | 2026-12-23, `8b999b1` | See "Notes for later phases" under Phase 1 |
+| 2. Drawing the city | Done | 2026-12-23 | See "Notes for later phases" under Phase 2 |
 | 3. Saving and earning | Not started | | |
 | 4. City page and dashboard | Not started | | |
 | 5. Watching it build | Not started | | |
-| 6. Losing and rebuilding | Not started | | |
-| 7. Polish and launch | Not started | | |
+| 6. Plan it, then build it | Not started | | |
+| 7. Going dark and rebuilding | Not started | | |
+| 8. Pick your building | Not started | | |
+| 9. Polish and launch | Not started | | |
 
 ## Rules
 
-Decided by the owner: the starter city, live building, streaks speeding things up, the losing pace, faster rebuilding, and the isometric look. The exact numbers are starting points, kept together in one file so they're easy to tune.
+Decided by the owner: the starter city, live building, streaks speeding things up, faster rebuilding, and the isometric look. On 2026-12-23, after reviewing research on motivation, the owner added rest days, the comeback bonus and lights out before any loss, and chose planning ahead of building choice. The exact numbers are starting points, kept together in one file so they're easy to tune.
 
 **Starting out**
 - Every account has 4 small starter buildings. They can never be lost.
@@ -46,21 +48,28 @@ Decided by the owner: the starter city, live building, streaks speeding things u
 - The first 8 rewards in a day are buildings. After that, each adds a floor to that day's last building, so splitting work into tiny tasks doesn't pay.
 - Color comes from the subject, using `colorForSubject()`.
 
-**Streaks** (the app's existing streak, `computeCurrentStreak`: consecutive days with focus time)
+**Streaks** (the app's one streak, `computeStreak`: days with focus time)
+- Up to 2 rest days in any 7 keep the streak going, used automatically. They don't add to it. A third day off ends it.
 - 3+ days: +1 floor on every new building. 7+ days: +2. 14+ days: +3.
 - Every 7th day of a streak also adds a landmark building, 10 floors, with no streak bonus. Landmarks sit outside the daily limit, and don't count as activity or restore anything.
 
-**Losing buildings**
+**Time away**
 - A day counts as active if anything in the earning table was finished, or a focus session was stopped early. Opening the app isn't enough.
-- 3 full days away cost nothing. From the 4th, one building falls per day, newest first. Today only counts once it's over: last active Monday, the first building falls as Saturday begins.
-- Coming back stops it at once. Each reward then also restores one lost building, until all are back. The last to fall returns first, to its old place.
+- 3 full days away change nothing. After the 4th, the city goes dark. Nothing has fallen yet.
+- After 10 full days, one building falls per day, newest first.
+- Today only counts once it's over. Last active on a Monday: the lights go out as Saturday begins, and the first building falls as Saturday of the next week begins.
+
+**Coming back**
+- Any active day turns the lights on and stops the loss.
+- The first reward after the lights went out restores 3 lost buildings. If fewer were lost, each one left over adds a floor to the new building.
+- Every other reward restores 1, until all are back. The last to fall returns first, to its old place.
 
 ## How it's stored
 
 - **One saved row per reward, never edited or deleted.** Rows go in a new synced list, `axon:city:buildings`, in a new table, `city_buildings`. Rows hold: `id`, `source`, `subject`, `floors`, `streakBonus`, `earnedAt`, `localDay`, `updatedAt`.
 - **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`, `partial:<localDay>`. The same reward from two devices becomes one building.
 - **Why not work it out from existing tasks?** Finished tasks are permanently deleted after a while in the recycle bin, which would take their buildings with them.
-- **Losses are calculated, never saved.** One pure function, `cityAt(rows, now)`, replays the rows and returns standing buildings, lost buildings and days away. No scheduled server job, and no device can delete another's city.
+- **Losses are calculated, never saved.** One pure function, `cityAt(rows, now)`, replays the rows and returns standing buildings, lost buildings, days away and whether the lights are out. No scheduled server job, and no device can delete another's city.
 - **Starters aren't saved either.** They are constants, so there's no signup step that can fail.
 - **Position** comes from a building's order, on a grid spiralling out from the center, so nothing moves around.
 
@@ -95,7 +104,7 @@ No visuals. New folder `src/lib/city/`.
 **Done when:** every rule has a passing test.
 
 **Notes for later phases:**
-- `cityAt` returns `standing`, `lost` and `daysAway`. Each building has an `order` for `gridPosition()`, which is a plain spiral. Roads and districts are left to Phase 2.
+- `cityAt` returns `standing`, `lost`, `daysAway` and `dark`. Each building has an `order` for `gridPosition()`, which is a plain spiral. Roads and districts are left to Phase 2.
 - Rewards past the daily 8 have no height limit, so a very busy day makes one very tall building. Phase 2 should draw that sensibly.
 - Rows dated more than a day ahead are ignored until that day, so one wrong clock can't empty a city.
 - Sessions stopped early are saved as rows with source `partial` and 0 floors, which `cityAt` treats as activity only.
@@ -105,14 +114,22 @@ No visuals. New folder `src/lib/city/`.
 
 Built on sample data, before anything is saved, so the look can be approved cheaply.
 
-- [ ] `src/components/city/city-scene.tsx`: isometric SVG with ground, roads and buildings
-- [ ] `src/components/city/building.tsx`: 4 to 5 shapes, plus starter and landmark styles, varied by id so they don't look copied
-- [ ] Works with all six palettes and light mode through existing CSS variables
-- [ ] Large cities split into districts of about 100 buildings, showing the newest first
-- [ ] Development-only preview with sample cities: new, 1 week, 3 months, 1 year, shrinking
-- [ ] **(Owner)** Approve the look
+- [x] `src/components/city/city-scene.tsx`: isometric SVG with ground, roads and buildings
+- [x] `src/components/city/building.tsx`: 4 to 5 shapes, plus starter and landmark styles, varied by id so they don't look copied
+- [x] Works with all six palettes and light mode through existing CSS variables
+- [x] Large cities split into districts of about 100 buildings, showing the newest first
+- [x] Development-only preview with sample cities: new, 1 week, 3 months, 1 year, shrinking
+- [x] **(Owner)** Approve the look. Approved in chat on 2026-12-23: "good enough for now, we can refine later". The lights-out look was added after that
 
 **Done when:** the owner likes it, and the 1-year city scrolls smoothly on a phone-sized screen.
+
+**Notes for later phases:**
+- Preview: `npm run dev`, then `/city-preview`. No sign-in needed, and it returns 404 in production builds.
+- `<CityScene city={cityAt(rows, now)} />` draws everything. Colors come from `.city-scene` and `.city-building` in `globals.css`.
+- Buildings over 16 floors are drawn growing slower, and stop at 24. The real floor count is unchanged.
+- A plain empty lot already marks lost buildings. Phase 7 can build on it.
+- Buildings can't be selected yet. That is Phase 4.
+- Scrolling the 1-year sample was measured only in desktop Chrome at phone size (4x slower processor: about 60 frames a second). It hasn't been tried on a real phone.
 
 ## Phase 3: Saving and earning
 
@@ -133,7 +150,7 @@ Built on sample data, before anything is saved, so the look can be approved chea
 ## Phase 4: City page and dashboard
 
 - [ ] `/city` page, linked under Progress in `src/constants/navigation.ts`
-- [ ] Buildings standing and current streak. Selecting a building shows what earned it and when
+- [ ] Buildings standing, current streak and rest days left (the dashboard already shows them). Selecting a building shows what earned it and when
 - [ ] Small city strip on the dashboard linking to `/city`, so new users see their 4 buildings right away
 - [ ] Keyboard and screen reader support, including a text summary of the city
 
@@ -150,17 +167,41 @@ Built on sample data, before anything is saved, so the look can be approved chea
 
 **Done when:** all four sources show the build live, and a refresh mid-timer keeps the right construction height.
 
-## Phase 6: Losing and rebuilding
+## Phase 6: Plan it, then build it
+
+Planning when to start has some of the strongest evidence for getting people to act. This gives the city a part to play before the work, not only after it.
+
+- [ ] Choose a day and time for the next focus session, from the dashboard strip, `/city`, or the end of a session. Two taps for "same time tomorrow"
+- [ ] Decide where plans are saved. Tasks can already be scheduled (`scheduleObjective`); a plan without a task needs a home that syncs
+- [ ] The plan marks out a building site on the next empty lot, showing its time
+- [ ] Starting a focus session that day begins construction there, even if it's late
+- [ ] A missed plan costs nothing. The site stays, with an offer to pick a new time
+- [ ] One plan at a time
+
+**Done when:** a plan made on one device shows its site on another, and starting the session builds on it.
+
+## Phase 7: Going dark and rebuilding
+
+The rules and the basic look already exist. This phase makes them clear to the user.
 
 - [ ] Lost buildings appear as empty lots, so there's something to win back
-- [ ] On return, one message: how many fell and how to restore them. Shown once per absence
-- [ ] Rewards show the new building and the restored one together
-- [ ] On days 2 and 3 away, the dashboard strip shows when the next building falls
+- [ ] The lights visibly come back on when the user returns
+- [ ] On return, one warm message about the comeback bonus, and how many buildings can be restored. No guilt. Shown once per absence
+- [ ] Rewards show the new building and the restored ones together
+- [ ] The dashboard strip says when the next building falls, only in the last 2 days before it does
 - [ ] Development-only date control for testing absences
 
-**Done when:** 3, 4, 10 and 60 days away all match the rules.
+**Done when:** 3, 4, 10, 11 and 60 days away all match the rules.
 
-## Phase 7: Polish and launch
+## Phase 8: Pick your building
+
+- [ ] After a reward, offer 3 designs. Skipping picks one automatically, so it never blocks anything
+- [ ] Save the choice with the reward, before the row is first written, since rows are never edited
+- [ ] Every design works for every height
+
+**Done when:** a chosen design looks the same on a second device.
+
+## Phase 9: Polish and launch
 
 - [ ] Try it with about five students for two weeks, then adjust `rules.ts`
 - [ ] Accessibility check and phone-size check

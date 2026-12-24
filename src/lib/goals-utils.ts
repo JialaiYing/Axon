@@ -16,6 +16,14 @@ export function localDateKey(date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/**
+ * Whole number for a `YYYY-MM-DD` day, for counting days between two dates.
+ * Clock changes can't affect it. NaN when the key is malformed.
+ */
+export function dayNumber(key: string): number {
+  return /^\d{4}-\d{2}-\d{2}$/.test(key) ? Date.parse(`${key}T00:00:00Z`) / 86_400_000 : NaN;
+}
+
 /** Monday 00:00 local for the week containing `date`. */
 export function startOfMonday(date = new Date()): Date {
   const d = new Date(date);

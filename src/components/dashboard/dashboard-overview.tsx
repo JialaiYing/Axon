@@ -28,7 +28,7 @@ import {
 } from "@/hooks/use-pomodoro-timers";
 import { DURATION, EASE } from "@/lib/motion";
 import { percentTrend, type Trend } from "@/lib/percent-trend";
-import { computeCurrentStreak } from "@/lib/progress/streak";
+import { computeStreak } from "@/lib/progress/streak";
 import { rankTrophyClass } from "@/lib/progress/ranks";
 import { buildTodayAgenda } from "@/lib/dashboard-agenda";
 import type { PomodoroSession } from "@/types";
@@ -254,7 +254,7 @@ export function DashboardOverview() {
     };
   }, []);
 
-  const streak = React.useMemo(() => computeCurrentStreak(sessions), [sessions]);
+  const { days: streak, restDaysLeft } = React.useMemo(() => computeStreak(sessions), [sessions]);
   const yesterdayFocusMinutes = React.useMemo(
     () => focusMinutesInRange(sessions, 1, 1),
     [sessions]
@@ -329,6 +329,10 @@ export function DashboardOverview() {
               label: "Streak",
               value: streak,
               suffix: streak === 1 ? " day" : " days",
+              hint:
+                streak > 0
+                  ? `${restDaysLeft} rest day${restDaysLeft === 1 ? "" : "s"} left`
+                  : undefined,
               iconNode: <StreakFlame days={streak} size="lg" />,
             },
             {

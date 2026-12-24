@@ -24,9 +24,14 @@ export const STREAK_BONUSES = [
 export const LANDMARK_EVERY_DAYS = 7;
 export const LANDMARK_FLOORS = 10;
 
-export const FREE_DAYS_AWAY = 3;
+/** After this many full days away, the lights go out. */
+export const LIT_DAYS_AWAY = 3;
+/** After this many, buildings start to fall. */
+export const SAFE_DAYS_AWAY = 10;
 export const LOST_PER_DAY = 1;
 export const RESTORED_PER_REWARD = 1;
+/** For the first reward after the lights went out. Any not needed become extra floors. */
+export const RESTORED_ON_COMEBACK = 3;
 
 export function focusFloors(minutes: number): number {
   const floors = Math.floor(minutes / FOCUS_MINUTES_PER_FLOOR);

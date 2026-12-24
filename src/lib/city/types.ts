@@ -35,4 +35,6 @@ export interface City {
   lost: CityBuilding[];
   /** Full days since the last active day. Today isn't counted until it's over. */
   daysAway: number;
+  /** Lights out: away long enough to notice, usually before anything falls. */
+  dark: boolean;
 }

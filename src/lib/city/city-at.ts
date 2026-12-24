@@ -1,20 +1,15 @@
-import { localDateKey } from "@/lib/goals-utils";
+import { dayNumber, localDateKey } from "@/lib/goals-utils";
 import {
   BUILDINGS_PER_DAY,
   EXTRA_REWARD_FLOORS,
-  FREE_DAYS_AWAY,
+  LIT_DAYS_AWAY,
   LOST_PER_DAY,
+  RESTORED_ON_COMEBACK,
   RESTORED_PER_REWARD,
+  SAFE_DAYS_AWAY,
   STARTER_FLOORS,
 } from "./rules";
 import type { BuildingSource, City, CityBuilding, CityRow } from "./types";
-
-const DAY_MS = 86_400_000;
-
-/** Calendar day as a whole number, so clock changes can't make a day 23 or 25 hours. */
-function dayNumber(key: string): number {
-  return /^\d{4}-\d{2}-\d{2}$/.test(key) ? Date.parse(`${key}T00:00:00Z`) / DAY_MS : NaN;
-}
 
 function compareRows(a: CityRow, b: CityRow): number {
   return (
@@ -48,6 +43,8 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
 
   let lastActiveDay: number | null = null;
   let lostThisAbsence = 0;
+  /** Waiting for the first reward after the lights went out. */
+  let comeback = false;
   let rewardsToday = 0;
   let lastBuildingToday: CityBuilding | null = null;
 
@@ -55,7 +52,7 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
     lastActiveDay === null ? 0 : Math.max(0, day - lastActiveDay - 1);
 
   function dropBuildings(day: number) {
-    const due = Math.max(0, daysAwayOn(day) - FREE_DAYS_AWAY) * LOST_PER_DAY;
+    const due = Math.max(0, daysAwayOn(day) - SAFE_DAYS_AWAY) * LOST_PER_DAY;
     for (; lostThisAbsence < due; lostThisAbsence++) {
       const newest = buildings.findLast((b) => b.source !== "starter" && !isFallen.has(b));
       if (!newest) return;
@@ -95,6 +92,7 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
     }
 
     if (day !== lastActiveDay) {
+      if (daysAwayOn(day) > LIT_DAYS_AWAY) comeback = true;
       lastActiveDay = day;
       lostThisAbsence = 0;
       rewardsToday = 0;
@@ -104,15 +102,19 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
     // Stopping early keeps the city as it is: nothing falls, nothing is added.
     if (row.source === "partial") continue;
 
-    for (let i = 0; i < RESTORED_PER_REWARD && fallen.length > 0; i++) {
-      isFallen.delete(fallen.pop()!);
-    }
+    const restores = comeback ? RESTORED_ON_COMEBACK : RESTORED_PER_REWARD;
+    const restored = Math.min(restores, fallen.length);
+    for (let i = 0; i < restored; i++) isFallen.delete(fallen.pop()!);
 
     rewardsToday += 1;
     if (rewardsToday > BUILDINGS_PER_DAY && lastBuildingToday) {
       lastBuildingToday.floors += EXTRA_REWARD_FLOORS;
     } else {
       lastBuildingToday = build(row, row.source);
+    }
+    if (comeback) {
+      lastBuildingToday.floors += restores - restored;
+      comeback = false;
     }
   }
 
@@ -122,5 +124,6 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
     standing: buildings.filter((b) => !isFallen.has(b)),
     lost: buildings.filter((b) => isFallen.has(b)),
     daysAway: daysAwayOn(today),
+    dark: daysAwayOn(today) > LIT_DAYS_AWAY,
   };
 }

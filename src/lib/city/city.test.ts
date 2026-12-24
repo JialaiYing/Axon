@@ -85,31 +85,34 @@ describe("time away", () => {
 
   // Last active on day 1, so on day 5 three full days have passed.
   it.each([
-    [2, 0, 0],
-    [5, 3, 0],
-    [6, 4, 1],
-    [12, 10, 7],
-    [62, 60, 8],
-  ])("on day %i: %i days away, %i lost", (day, daysAway, count) => {
+    [2, 0, false, 0],
+    [5, 3, false, 0],
+    [6, 4, true, 0],
+    [12, 10, true, 0],
+    [13, 11, true, 1],
+    [62, 60, true, 8],
+  ])("on day %i: %i days away, dark %s, %i lost", (day, daysAway, dark, count) => {
     const city = cityAt(rows, on(day));
-    expect(city.daysAway).toBe(daysAway);
+    expect(city).toMatchObject({ daysAway, dark });
     expect(city.lost).toHaveLength(count);
     expect(city.standing.slice(0, 4).every((b) => b.source === "starter")).toBe(true);
   });
 
   it("loses the newest first", () => {
-    expect(lost(cityAt(rows, on(7)))).toEqual(["r7", "r8"]);
+    expect(lost(cityAt(rows, on(14)))).toEqual(["r7", "r8"]);
   });
 
   it("changes at local midnight", () => {
-    expect(cityAt(rows, new Date(2026, 0, 5, 23, 59)).lost).toHaveLength(0);
-    expect(cityAt(rows, new Date(2026, 0, 6, 0, 0)).lost).toHaveLength(1);
+    expect(cityAt(rows, new Date(2026, 0, 5, 23, 59)).dark).toBe(false);
+    expect(cityAt(rows, new Date(2026, 0, 6, 0, 0)).dark).toBe(true);
+    expect(cityAt(rows, new Date(2026, 0, 12, 23, 59)).lost).toHaveLength(0);
+    expect(cityAt(rows, new Date(2026, 0, 13, 0, 0)).lost).toHaveLength(1);
   });
 
   it("a landmark alone doesn't count as being active", () => {
     const landmark = row("mark", 4, { source: "streak" });
-    const city = cityAt([...rows, landmark], on(7));
-    expect(city.daysAway).toBe(5);
+    const city = cityAt([...rows, landmark], on(14));
+    expect(city.daysAway).toBe(12);
     expect(lost(city)).toEqual(["r8", "mark"]);
   });
 });
@@ -118,16 +121,21 @@ describe("stopping early", () => {
   const partial = (day: number) => row(`partial:${day}`, day, { source: "partial", floors: 0 });
 
   it("keeps the city as it is", () => {
-    const rows = [...rowsOn(1, 8), partial(4), partial(8)];
-    const city = cityAt(rows, on(12));
-    expect(city).toMatchObject({ daysAway: 3, lost: [] });
+    const rows = [...rowsOn(1, 8), partial(11), partial(20)];
+    const city = cityAt(rows, on(22));
+    expect(city).toMatchObject({ daysAway: 1, dark: false, lost: [] });
     expect(earned(city)).toHaveLength(8);
-    expect(lost(cityAt(rows, on(13)))).toEqual(["r8"]);
+    expect(lost(cityAt(rows, on(32)))).toEqual(["r8"]);
   });
 
   it("stops a loss without restoring anything", () => {
-    const city = cityAt([...rowsOn(1, 8), partial(8)], on(9));
+    const city = cityAt([...rowsOn(1, 8), partial(15)], on(16));
     expect(lost(city)).toEqual(["r6", "r7", "r8"]);
+  });
+
+  it("saves the comeback bonus for the next finished work", () => {
+    const city = cityAt([...rowsOn(1, 8), partial(15), row("back", 16)], on(16));
+    expect(lost(city)).toEqual([]);
   });
 
   it("doesn't use up the daily limit", () => {
@@ -135,33 +143,49 @@ describe("stopping early", () => {
   });
 });
 
-describe("rebuilding", () => {
-  // Away from day 2 to day 7: r6, r7 and r8 fall.
+describe("coming back", () => {
   const rows = rowsOn(1, 8);
+  const floorsOf = (city: City, id: string) => city.standing.find((b) => b.id === id)!.floors;
 
-  it("stops the loss and restores one per reward, on top of the new building", () => {
-    const back = rowsOn(8, 2, "back");
-    expect(lost(cityAt(rows, on(8)))).toEqual(["r6", "r7", "r8"]);
-    expect(lost(cityAt([...rows, back[0]!], on(8)))).toEqual(["r7", "r8"]);
+  it("restores 3 with the first reward, then 1 with each after it", () => {
+    // Day 17 is after 15 full days away: r4 to r8 fall.
+    const back = rowsOn(17, 2, "back");
+    expect(lost(cityAt(rows, on(17)))).toEqual(["r4", "r5", "r6", "r7", "r8"]);
+    expect(lost(cityAt([...rows, back[0]!], on(17)))).toEqual(["r7", "r8"]);
 
-    const city = cityAt([...rows, ...back], on(8));
+    const city = cityAt([...rows, ...back], on(17));
     expect(lost(city)).toEqual(["r8"]);
     expect(earned(city)).toEqual(["r1", "r2", "r3", "r4", "r5", "r6", "r7", "back1", "back2"]);
-    expect(city.daysAway).toBe(0);
+    expect(city).toMatchObject({ daysAway: 0, dark: false });
+    expect(floorsOf(city, "back1")).toBe(3);
+  });
+
+  it("turns unused restores into extra floors, once", () => {
+    const dark = cityAt([...rows, ...rowsOn(6, 2, "back")], on(6));
+    expect([floorsOf(dark, "back1"), floorsOf(dark, "back2")]).toEqual([6, 3]);
+
+    // One had fallen, so two restores are left over.
+    const oneLost = cityAt([...rows, row("back", 13)], on(13));
+    expect(oneLost.lost).toEqual([]);
+    expect(floorsOf(oneLost, "back")).toBe(5);
+  });
+
+  it("gives no bonus after 3 days or fewer", () => {
+    expect(floorsOf(cityAt([...rows, row("back", 5)], on(5)), "back")).toBe(3);
   });
 
   it("puts everything back in its old place, then just builds", () => {
     const before = cityAt(rows, on(1)).standing;
-    const city = cityAt([...rows, ...rowsOn(8, 5, "back")], on(8));
+    const city = cityAt([...rows, ...rowsOn(17, 5, "back")], on(17));
     expect(city.lost).toEqual([]);
     expect(city.standing.slice(0, before.length)).toEqual(before);
     expect(earned(city)).toHaveLength(13);
   });
 
-  it("gives 3 free days again for the next absence", () => {
-    const all = [...rows, row("back", 8)];
-    expect(lost(cityAt(all, on(12)))).toEqual(["r7", "r8"]);
-    expect(lost(cityAt(all, on(13)))).toEqual(["r7", "r8", "back"]);
+  it("starts the count again for the next absence", () => {
+    const all = [...rows, row("back", 17)];
+    expect(lost(cityAt(all, on(28)))).toEqual(["r7", "r8"]);
+    expect(lost(cityAt(all, on(29)))).toEqual(["r7", "r8", "back"]);
   });
 });
 
@@ -171,8 +195,8 @@ describe("clocks and syncing", () => {
       for (let start = 1; start <= 28; start++) {
         const day = new Date(2026, month, start, 12);
         const one = row("a", 1, { earnedAt: day.toISOString(), localDay: localDateKey(day) });
-        expect(cityAt([one], new Date(2026, month, start + 4, 23, 30)).lost).toHaveLength(0);
-        expect(cityAt([one], new Date(2026, month, start + 5, 0, 30)).lost).toHaveLength(1);
+        expect(cityAt([one], new Date(2026, month, start + 11, 23, 30)).lost).toHaveLength(0);
+        expect(cityAt([one], new Date(2026, month, start + 12, 0, 30)).lost).toHaveLength(1);
       }
     }
   });
@@ -195,19 +219,19 @@ describe("clocks and syncing", () => {
   });
 
   it("gives the same city whatever order rows arrive in", () => {
-    const rows = [...rowsOn(1, 10), ...rowsOn(9, 3, "b"), ...rowsOn(20, 2, "c"), row("b1", 9)];
-    const expected = cityAt(rows, on(27));
+    const rows = [...rowsOn(1, 10), ...rowsOn(9, 3, "b"), ...rowsOn(24, 2, "c"), row("b1", 9)];
+    const expected = cityAt(rows, on(38));
     expect(expected.lost.length).toBeGreaterThan(0);
     for (let i = 1; i < rows.length; i++) {
       const shuffled = [...rows.slice(i), ...rows.slice(0, i)];
-      expect(cityAt(shuffled, on(27))).toEqual(expected);
-      expect(cityAt(shuffled.reverse(), on(27))).toEqual(expected);
+      expect(cityAt(shuffled, on(38))).toEqual(expected);
+      expect(cityAt(shuffled.reverse(), on(38))).toEqual(expected);
     }
   });
 
   it("doesn't change the rows it's given", () => {
     const rows = Object.freeze(rowsOn(1, 10).map((r) => Object.freeze(r)));
-    expect(() => cityAt(rows, on(30))).not.toThrow();
+    expect(() => cityAt(rows, on(40))).not.toThrow();
   });
 });
 

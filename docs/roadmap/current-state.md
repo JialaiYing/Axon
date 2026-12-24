@@ -51,14 +51,14 @@ If Supabase env vars are missing (`configured === false`) **or** the visitor isn
 
 Once signed in, data still lives primarily in `localStorage` (via `useLocalStorage`, `src/hooks/use-local-storage.ts`), with a debounced push (1.2s) to Supabase and a periodic pull (60s) reconciled last-write-wins on `updatedAt` (`src/lib/sync/engine.ts`). Full sync pulls before it pushes, and a push skips anything the server has a newer copy of. XP is the exception: both copies are combined and the higher totals kept (`src/lib/progress/state.ts`).
 
-Automated tests (`npm test`, Vitest) cover sync, focus session logging, task XP and the city rules (`src/lib/city/`, not used by any page yet). Nothing else has tests yet.
+Automated tests (`npm test`, Vitest) cover sync, focus session logging, task XP, streaks and the city rules and drawing (`src/lib/city/` and `src/components/city/`, only shown on the development-only `/city-preview`). Nothing else has tests yet.
 
 **Store keys (localStorage):**
 - `axon:kanban:objectives` — Kanban + Calendar objectives
 - `axon:flashcards:folders`, `axon:flashcards:sets`
 - `axon:pomodoro:timers`, `axon:pomodoro:sessions`
 - `axon:goals`, `axon:goals:history`, `axon:goals:meta`
-- `axon:progress:v1` — XP/level/rank/streaks
+- `axon:progress:v1` — XP/level/rank/longest streak. The current streak is worked out from sessions (`src/lib/progress/streak.ts`), and allows 2 rest days in any 7
 - Device-local, not synced: calendar view mode, Pomodoro display mode.
 
 ## 5. Design system

@@ -51,7 +51,7 @@ const BULLETS = [
   {
     icon: <StreakFlame days={DEMO.currentStreak} size="sm" animated={false} className="mt-0.5 shrink-0" />,
     title: "Daily streaks",
-    description: "Focus every day to keep your streak alive.",
+    description: "Take two days off a week and keep your streak.",
   },
   {
     icon: <Target className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />,
