@@ -34,7 +34,7 @@ export function ObjectiveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{mode === "create" ? "New objective" : "Edit objective"}</DialogTitle>
+          <DialogTitle>{mode === "create" ? "New task" : "Edit task"}</DialogTitle>
         </DialogHeader>
 
         <ObjectiveForm
@@ -42,7 +42,7 @@ export function ObjectiveDialog({
           defaultStatus={defaultStatus}
           initialValues={objective}
           dependencyCandidates={dependencyCandidates}
-          submitLabel={mode === "create" ? "Create objective" : "Save changes"}
+          submitLabel={mode === "create" ? "Create task" : "Save changes"}
           onCancel={() => onOpenChange(false)}
           onSubmit={(input) => {
             onSubmit(input);

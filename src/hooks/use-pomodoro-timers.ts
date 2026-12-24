@@ -48,6 +48,7 @@ function normalizeTimer(value: PomodoroTimerInstance): PomodoroTimerInstance | n
     cycleIndex,
     label: typeof value.label === "string" && value.label.trim() ? value.label : "Focus session",
     objectiveId: typeof value.objectiveId === "string" ? value.objectiveId : undefined,
+    runId: typeof value.runId === "string" ? value.runId : undefined,
     durationSeconds,
     endAt,
     pausedRemainingSeconds,
@@ -146,6 +147,14 @@ export function claimTimerCompletion(id: string): PomodoroTimerInstance | null {
     })
   );
   return claimed;
+}
+
+/**
+ * Id for the session a finished countdown logs. Every device holding this timer
+ * gets the same id, so the run is recorded once however many of them see it end.
+ */
+export function sessionIdForRun(timer: PomodoroTimerInstance): string {
+  return `session:${timer.id}:${timer.runId ?? "legacy"}`;
 }
 
 export interface StartTimerInput {
@@ -315,6 +324,7 @@ export function usePomodoroTimers() {
     const createdAt = new Date().toISOString();
     const instance: PomodoroTimerInstance = {
       id: createId(),
+      runId: createId(),
       source: TIMER_SOURCES.has(input.source) ? input.source : "personal",
       label: input.label.trim() || "Focus session",
       objectiveId: input.objectiveId,
@@ -423,6 +433,7 @@ export function usePomodoroTimers() {
           loggedCompletion: false,
           notified: false,
           hasCompletedRun: false,
+          runId: createId(),
         });
       })
     );
@@ -464,6 +475,7 @@ export function usePomodoroTimers() {
           endAt: Date.now() + durationSeconds * 1000,
           pausedRemainingSeconds: null,
           hasCompletedRun: false,
+          runId: createId(),
           loggedCompletion: false,
           notified: false,
         });
@@ -498,6 +510,7 @@ export function usePomodoroTimers() {
               endAt: Date.now() + durationSeconds * 1000,
               pausedRemainingSeconds: null,
               hasCompletedRun: false,
+              runId: createId(),
               loggedCompletion: false,
               notified: false,
             });
@@ -514,6 +527,7 @@ export function usePomodoroTimers() {
             endAt: Date.now() + durationSeconds * 1000,
             pausedRemainingSeconds: null,
             hasCompletedRun: false,
+            runId: createId(),
             loggedCompletion: false,
             notified: false,
           });
@@ -530,6 +544,7 @@ export function usePomodoroTimers() {
           endAt: Date.now() + durationSeconds * 1000,
           pausedRemainingSeconds: null,
           hasCompletedRun: false,
+          runId: createId(),
           loggedCompletion: false,
           notified: false,
         });

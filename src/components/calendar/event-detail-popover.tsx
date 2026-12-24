@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CalendarClock, Eye, MapPin, Play, Repeat, FileText } from "lucide-react";
+import { CalendarClock, Check, Eye, MapPin, Play, Repeat, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { activeTimerForObjective } from "@/lib/pomodoro-utils";
 import {
@@ -25,6 +25,7 @@ interface EventDetailPopoverProps {
   onResumeTimer: (timerId: string) => void;
   onReschedule: (input: ScheduleInput) => void;
   onUnschedule: () => void;
+  onMarkDone: () => void;
   onViewEdit: () => void;
   onClose: () => void;
 }
@@ -41,6 +42,7 @@ export function EventDetailPopover({
   onResumeTimer,
   onReschedule,
   onUnschedule,
+  onMarkDone,
   onViewEdit,
   onClose,
 }: EventDetailPopoverProps) {
@@ -136,6 +138,20 @@ export function EventDetailPopover({
           >
             <Play className="h-3.5 w-3.5 text-accent" />
             Start focus session
+          </button>
+        )}
+
+        {objective.status !== "done" && (
+          <button
+            type="button"
+            onClick={() => {
+              onMarkDone();
+              onClose();
+            }}
+            className={menuItemClass}
+          >
+            <Check className="h-3.5 w-3.5" />
+            Mark done
           </button>
         )}
 

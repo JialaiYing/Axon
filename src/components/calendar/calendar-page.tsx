@@ -58,6 +58,7 @@ export function CalendarPage() {
     hydrated,
     addObjective,
     updateObjective,
+    completeObjective,
     scheduleObjective,
     unscheduleObjective,
     startObjectiveSession,
@@ -230,6 +231,7 @@ export function CalendarPage() {
                       onResumeTimer={resumeTimer}
                       onReschedule={handleReschedule}
                       onUnschedule={handleUnschedule}
+                      onMarkDone={(objective) => completeObjective(objective.id)}
                       onViewEdit={setEditTarget}
                       onAddForDay={(day) =>
                         setAddTarget(withMinutesSinceMidnight(day, DEFAULT_UNSCHEDULED_MINUTES))
@@ -247,6 +249,7 @@ export function CalendarPage() {
                       onResumeTimer={resumeTimer}
                       onReschedule={handleReschedule}
                       onUnschedule={handleUnschedule}
+                      onMarkDone={(objective) => completeObjective(objective.id)}
                       onViewEdit={setEditTarget}
                       onAddAt={handleAddAt}
                     />
@@ -262,6 +265,7 @@ export function CalendarPage() {
                       onResumeTimer={resumeTimer}
                       onReschedule={handleReschedule}
                       onUnschedule={handleUnschedule}
+                      onMarkDone={(objective) => completeObjective(objective.id)}
                       onViewEdit={setEditTarget}
                       onAddAt={handleAddAt}
                     />

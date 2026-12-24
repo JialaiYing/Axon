@@ -35,7 +35,7 @@ export function StorageFailureBanner() {
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {reason === "quota"
-            ? "Some changes may not persist. Clear recycle bin, remove large flashcard images, or free site data."
+            ? "Some changes may not persist. Empty the recycle bin or free up site data."
             : "Private mode or blocked storage can prevent saves. Check browser settings."}
         </p>
         <Button asChild size="sm" variant="outline" className="mt-2">

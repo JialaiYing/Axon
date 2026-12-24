@@ -58,7 +58,7 @@ export function Hero() {
             transition={{ duration: DURATION.section, ease: EASE }}
           >
             <LandingLead className="mx-auto mt-5 max-w-md">
-              Plan your work, stay focused, and review your flashcards in one place.
+              Finish your work and watch a city grow from it.
             </LandingLead>
           </motion.div>
 

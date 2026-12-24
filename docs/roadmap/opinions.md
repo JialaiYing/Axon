@@ -1,5 +1,7 @@
 # My honest take
 
+> **Partly out of date since 2026-12-24.** Flashcards were removed, goals moved to Home, and rank and analytics became Progress. Kept as history; see `current-state.md` for the app today.
+
 You asked for this to be direct and told me disagreement is fine. So: here's what I actually think, including where I think your own instincts and my own earlier draft are wrong.
 
 ## The big one: you're about to do a fourth "one more pass" instead of shipping
@@ -15,6 +17,8 @@ Now the plan for this round still adds: a spaced-repetition engine, unlockable a
 You asked a real question: why not just use Google Tasks + Calendar + Quizlet + Notion + a phone clock. I wrote you a positioning statement and a competitive comparison table because that's what a PRD is supposed to have. But I want to be straight with you: **no amount of feature-checklist reasoning actually answers that question.** The real answer, for the first handful of users, is going to be some combination of "someone I trust told me to try it" and "it was less annoying to start using than configuring Notion from scratch" — not "I did a side-by-side comparison and Axon won on features." You cannot out-plan this. You can only find out by putting it in front of people. I'd treat the positioning section I wrote as a sanity check on messaging, not as proof the differentiation problem is solved.
 
 ## On gamification — City dropped, palettes instead
+
+> **Replaced Dec 2026:** the city is back on the plan, see `city.md`. The reasoning below is kept for context.
 
 Dropping the City/skyline was the right call. A growth-metaphor page with custom art was high cost for a weak causal claim: **a fresher visual does not, by itself, make gamification more motivating.** The useful levers were always the boring ones — XP tied to real completions, a fixed external daily goal, brief same-session feedback, streak visibility on Rank — not a new metaphor.
 

@@ -18,7 +18,7 @@ Read first: `current-state.md` (auth model, feature inventory), then this. `prod
 2. Believe the claims match a real product (post-M2).
 3. Create a free account (`/login?mode=signup`) → land on `/dashboard`.
 
-**Success is not** winning a feature bake-off in the hero. Success is: no surprise at the signup wall, no false offline story, clear path to account creation, and a truthful picture of Board / Calendar / Pomodoro / Flashcards (Leitner) / Goals / Rank / palettes.
+**Success is not** winning a feature bake-off in the hero. Success is: no surprise at the signup wall, no false offline story, clear path to account creation, and a truthful picture of Board / Calendar / Focus / the city / Goals / Rank / palettes.
 
 ---
 
@@ -32,7 +32,7 @@ Read first: `current-state.md` (auth model, feature inventory), then this. `prod
 | Sync | Data syncs across devices once signed in (localStorage + Supabase); not “works offline first” as the lead story |
 | Free | Free to use; no credit card for signup (true today — no paid tier) |
 | No AI | Deterministic / rule-based study tools; not AI-generated plans or coaching |
-| Study loop | Plan objectives → schedule → focus sessions → spaced flashcard review |
+| Study loop | Plan objectives → schedule → focus sessions → a city that grows |
 | Rewards | XP / rank / streaks / unlockable dark palettes from real completed work — unlock ≠ auto-equip |
 
 ### Must not say
@@ -41,7 +41,7 @@ Read first: `current-state.md` (auth model, feature inventory), then this. `prod
 |---|---|
 | “Works offline” / “sync when you want” as the lead promise | Account is mandatory; no guest mode |
 | Guest / try without signup | False |
-| City / skyline / ambient Dashboard backgrounds as a feature | Dropped / retired |
+| Ambient Dashboard backgrounds as a feature | Backgrounds are retired. The city is live and leads the page |
 | SM-2, Anki parity, card images | Not shipped |
 | Teams, mobile apps, calendar two-way sync, Spotify | Non-goals or M5 |
 | “Personal goals you configure” as the study target story | Fixed 3 objectives/day system default |
@@ -88,7 +88,7 @@ Four beats (Principles and the FAQ preview were removed in December 2026). Each 
 | # | Section | Job | Must include | Must not |
 |---|---|---|---|---|
 | 1 | **Hero** | Name the product and the ask | Eyebrow; brand (in nav); one headline; one line that states signed-in study command center; Get started → `/login?mode=signup`; Sign in → `/login` (bordered secondary button); risk-reversal line; product visual (dashboard-style mock OK) | Competitive bake-off; offline lead; feature laundry list |
-| 2 | **How it works** (`#how-it-works`) | Show the loop | Four steps in a 2×2 hairline grid, each with its own visual: Capture (Board) → Schedule (Calendar) → Focus (Pomodoro tied to objective) → Review (**Leitner / due study**, not vague “mastery only”) | Kanban jargon if Board is the product name; review step that ignores spaced repetition |
+| 2 | **How it works** (`#how-it-works`) | Show the loop | Four steps in a 2×2 hairline grid, each with its own visual: Capture (Board) → Schedule (Calendar) → Focus (Pomodoro tied to objective) → Review (** / due study**, not vague “mastery only”) | Kanban jargon if Board is the product name; review step that ignores spaced repetition |
 | 3 | **Progress** (`#progress`) | Explain motivation honestly | Fixed stat grid (objectives completed, focus sessions, streak, rank) + a focus-time/subject breakdown panel; unlockable quiet dark palettes (manual equip) shown as real catalog swatches, one-liner only | City/skyline; “personal goals you set”; ambient background unlocks; invented palette colors |
 | 4 | **Final CTA** | Convert | Same primary + secondary CTA pairing and risk-reversal as hero | New claims not introduced above |
 
@@ -101,7 +101,7 @@ Four beats (Principles and the FAQ preview were removed in December 2026). Each 
 ### How it works — behavior requirements
 
 - All four steps are always visible in a 2×2 hairline grid (1 column below `sm`, 2 columns at `sm`+) — each tile carries its own real product visual, so there is no active/expanded state and nothing to keep in sync across breakpoints.
-- Step copy must match post-M2 product names (Board not “Kanban”; Review = spaced flashcards / due study).
+- Step copy must match post-M2 product names (Board not “Kanban”; the last step is the city).
 
 ### Progress — content requirements
 
@@ -155,7 +155,7 @@ Build against this spec in order:
 
 ## 9. Definition of done (M3)
 
-- [x] A new visitor reading only `/` understands they need a free account and what the signed-in app actually does (Board, Calendar, Focus, spaced Flashcards, Goals, Rank/palettes at a truthful level)
+- [x] A new visitor reading only `/` understands they need a free account and what the signed-in app actually does (Board, Calendar, Focus, the city, Goals, Rank/palettes at a truthful level)
 - [x] No must-not-say claims remain on `/`, `/faq`, footer, or login chrome
 - [x] Hero and Final CTA include risk-reversal microcopy
 - [x] Footer links to `/faq`

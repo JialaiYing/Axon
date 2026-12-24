@@ -51,7 +51,7 @@ const BULLETS = [
   {
     icon: <StreakFlame days={DEMO.currentStreak} size="sm" animated={false} className="mt-0.5 shrink-0" />,
     title: "Daily streaks",
-    description: "Focus every day to keep your streak alive.",
+    description: "Take two days off a week and keep your streak.",
   },
   {
     icon: <Target className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />,
@@ -66,7 +66,7 @@ const BULLETS = [
 ];
 
 /**
- * Interactive Rank page mock — mirrors `/rank`. Palette chips recolor this
+ * Interactive Rank page mock — mirrors the rank part of `/analytics`. Palette chips recolor this
  * frame only (local data-palette); they do not change the marketing page
  * or the visitor's saved preference.
  */
@@ -82,7 +82,7 @@ function RankPreview() {
         data-palette={previewPalette}
         className="overflow-hidden rounded-md border border-border/50 bg-background shadow-none transition-colors duration-300"
       >
-      {/* Hero strip — matches RankOverview */}
+      {/* Matches RankSection */}
       <section className="border-b border-border/50 px-4 py-5 sm:px-5">
         <div className="flex items-center gap-3">
           <span

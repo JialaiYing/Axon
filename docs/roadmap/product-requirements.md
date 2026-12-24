@@ -1,6 +1,8 @@
 # Axon — Product Requirements Document (v2, differentiation-led)
 
-**Status:** Draft for review (revised Aug 2026 — City dropped; unlockable dark palettes replace ambient backgrounds)
+> **Partly out of date since 2026-12-24.** Flashcards were removed, goals moved to Home, and rank and analytics became Progress. Kept as history; see `current-state.md` for the app today.
+
+**Status:** Draft for review (revised Aug 2026 — City dropped; unlockable dark palettes replace ambient backgrounds). City decision replaced Dec 2026, see `city.md`
 **Supersedes:** the earlier `docs/product-requirements.md` (stabilization-only framing)
 **Prepared:** July 27, 2026; gamification §4 revised August 2, 2026
 **Read `current-state.md` first** — this document assumes you know what already exists.
@@ -43,6 +45,8 @@ This comparison is a draft to validate, not a finished claim — see `opinions.m
 ## 4. Gamification rework — unlockable dark palettes
 
 Current state (see `current-state.md` §6): a rank ladder (10 ranks × 3 tiers, Novice→Polymath) is the primary progress visual, plus dark-only app palettes — starters (Axon, Tokyo Night, Nord) available from day one; Everforest, Gruvbox, and Rosé Pine gated by level and equipped manually in Settings → Appearance.
+
+> **Replaced Dec 2026:** the city is back on the plan, see `city.md`. Rank and palettes stay as described here.
 
 **City / skyline dropped.** An earlier draft proposed replacing the rank page with a growing night-skyline ("City") metaphor. That was cut before implementation: too much art/production cost for a solo build, and a new visual metaphor does not by itself make the reward loop more motivating (see `opinions.md`). Rank stays.
 
@@ -114,7 +118,7 @@ Full detail on these carries over unchanged from the git history of this documen
 
 See `development-process.md` for the executable version of this. At a high level:
 1. Cheap, real, low-risk: Pomodoro work/break cycling, goals simplification, per-page decluttering, Settings copy cuts.
-2. Positioning-dependent: unlockable dark-only app palettes (§4 — replace ambient Dashboard backgrounds; no City), Flashcards spaced repetition, Kanban subject-owned colors.
+2. Positioning-dependent: unlockable dark-only app palettes (§4 — replace ambient Dashboard backgrounds; the city is planned separately in `city.md`), Flashcards spaced repetition, Kanban subject-owned colors.
 3. Trust pass: execute `landing-spec.md` (homepage job = accurate product + signup), How It Works mobile, `/faq` tokens.
 4. Infra + launch: deploy checklist, rate limiting, account deletion, data export, accessibility pass.
 5. Evidence-gated, not scheduled yet: calendar sync, any real third-party audio integration — revisit based on actual usage once there is any.
@@ -132,4 +136,4 @@ Same launch-readiness framing as the first draft — pre-launch, so these are ga
 
 - Exact rank/tier gates for each unlockable palette (and whether Rank shows a locked preview vs. name-only until unlocked).
 - Is "3 objectives/day, fixed" the right default number, or does it need to flex by how many objectives a user typically creates per day? Worth a quick sanity check against a few real usage days before hardcoding.
-- How much same-session completion / daily-goal feedback is enough once City is gone — toast only, or also a Rank-surface pulse? Keep it brief either way.
+- How much same-session completion / daily-goal feedback is enough until the city ships (`city.md`) — toast only, or also a Rank-surface pulse? Keep it brief either way.

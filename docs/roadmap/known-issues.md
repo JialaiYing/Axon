@@ -15,7 +15,7 @@ Update this file as items get resolved instead of letting it silently rot — se
 
 - **[Resolved — M3]** Mobile section nav — `LandingMobileNav` drawer: section anchors + Sign in + Get started below `md`.
 - **[Resolved — M3]** How It Works mobile — open step includes its product visual (`lg:hidden` chrome inside the accordion panel); desktop keeps sticky visual.
-- **[Resolved — M3]** Homepage / FAQ / footer / login copy aligned to `landing-spec.md` must-say / must-not-say (account required, sync, free, no AI, Board + Leitner loop; no offline-first lead).
+- **[Resolved — M3]** Homepage / FAQ / footer / login copy aligned to `landing-spec.md` must-say / must-not-say (account required, sync, free, no AI, Board loop; no offline-first lead).
 - **[Resolved — M3]** `/faq` uses shared `bg-background` / foreground tokens (same forced-dark marketing shell as `/`).
 - **[Resolved — M3]** Risk-reversal under Hero + Final CTA: “Free account · no credit card · sync included.” FAQ preview links to `/faq`.
 
@@ -25,7 +25,7 @@ Update this file as items get resolved instead of letting it silently rot — se
 - **[Subsumed]** "Recent" column had no footer strip while Goals/Rank did (uneven baseline) — moot once Personal goals/Recent are removed from the dashboard per the new PRD scope.
 - **[Resolved — M1]** Dashboard trim (§9): removed Up next, Focus this week chart, Personal goals / Recent bottom trio, and agenda inline goal-progress bars. Stats strip + Rank preview remain; Rank strip now links to `/rank`.
 - **[Resolved — post-M2]** Dashboard re-coupling (`dashboard-improvements.md`): due-cards cue, daily `n/3` on Rank strip, Clear day CTAs, New objective → `?new=1`, Open today stats (replacing all-time intervals), active timer chip, agenda `+N more` overflow.
-- **[Resolved — M2 sweep]** Due cue deep-links to `/flashcards?study=due`; scheduled focus/calendar capped separately so overflow isn't silent; agenda + Open today refresh after midnight; empty-state timer CTA matches header.
+- **[Resolved]** The dashboard was replaced by Home on 2026-12-24 (`current-state.md`).
 
 ## Kanban
 
@@ -53,23 +53,22 @@ Update this file as items get resolved instead of letting it silently rot — se
 
 - **[Resolved — M1]** User-configurable daily/weekly targets (including focus-minutes) and the generic `buildInsight` blurb — replaced with fixed system defaults (3 objectives/day, 15/week), live progress from board completions only, and a decluttered Goals page without edit-target or Insights chrome.
 
-## Flashcards
-
-- **[Resolved — M2]** Leitner spaced repetition shipped — cards carry `box` / `dueAt`; Library **Study** queues due cards across sets; Know/Forgot (and Test) advance the schedule. Specs live in code (`src/lib/flashcards/leitner.ts`).
-- **[Resolved — M2]** Flashcards review UX polish (`flashcards-improvements.md`): schedule-visible overview, honest caught-up Study, set context in due Study, edit cards/set metadata without resetting schedule, session end summary.
-- **[Resolved — M2 sweep]** Session-complete empty flash fixed; summary copy for remaining Forgot cards; library set tiles show due counts; Dashboard due link opens Study via `?study=due`; Test chrome says Library not Study.
-- **[Independent]** Legacy folders may still store old purple hex colors in `localStorage` from before the token migration — self-healing (users can recolor via Edit), low priority.
-- **[Resolved — M1]** Home left-rail duplication ("Continue studying" / "Recent folders" sections) and the "Visual gallery" tab (lazy-loaded Three.js dome view) removed — the plain grid library is now the only view, cutting the duplicate entry points and the extra bundle weight the dome pulled in on every page load.
-
 ## Settings
 
 - **[Resolved — M1]** Every setting block carried a full explanatory paragraph (Profile, Appearance, Dashboard backgrounds, Data & privacy, Focus Mode, Notifications, Feature tips, Homepage) — cut down to essentials or removed outright where the control was self-explanatory; section/block headings bumped up a size for scannability now that the body copy is gone.
-- **[Resolved — M2]** Level-gated ambient Dashboard backgrounds retired; replaced by unlockable dark-only app-wide palettes (starters: Axon / Tokyo Night / Nord; gated: Everforest / Gruvbox / Rosé Pine). Specs in `theme-palettes.md`. City/skyline page was considered and **dropped** (not scheduled).
+- **[Resolved — M2]** Level-gated ambient Dashboard backgrounds retired; replaced by unlockable dark-only app-wide palettes (starters: Axon / Tokyo Night / Nord; gated: Everforest / Gruvbox / Rosé Pine). Specs in `theme-palettes.md`. City/skyline page was considered and dropped at the time; it is now planned in `city.md`.
 - **[Resolved — M2 sweep]** FOUC no longer applies gated palettes before unlock proof (`axon:paletteEffective` + starter allowlist); ThemeProvider waits for stats before painting locked ids; palette unlock notify keys clear on account switch.
 
 ## Rank / progress
 
-- **[Subsumed]** "Primary progress visual needs a growth metaphor / City page" — withdrawn. Rank ladder stays; cosmetic progression is unlockable palettes, not a new route or skyline.
+- **[Subsumed]** "Primary progress visual needs a growth metaphor / City page" — planned in `city.md`. Rank ladder and unlockable palettes stay.
+- **[Resolved — city Phase 0]** An out-of-date device could overwrite newer XP, goal periods or list rows, and one focus session could be logged and paid by two devices.
+
+## Sync
+
+- **[Independent]** Opening Axon on a second device pauses a timer running on the first: the block on "phantom auto-starts" in `use-pomodoro-timers.ts` saves the pause, and sync carries it back.
+- **[Resolved — city Phase 3]** Sync read only the first 1,000 rows of a list and treated the rest as deleted. It now reads every page.
+- **[Independent]** Stopping a timer from the calendar's agenda panel (`handleStopTimer` in `calendar-page.tsx`) discards the minutes. The Pomodoro page logs them.
 
 ## Not previously audited (found during this pass)
 

@@ -8,7 +8,7 @@
 - Task/objective management (Kanban board)
 - Calendar scheduling with drag-and-drop
 - Pomodoro focus timers
-- Flashcard study with 3D gallery
+- A 3D city that grows from finished work
 - Analytics and goal tracking
 - XP/rank gamification system
 
@@ -32,10 +32,8 @@ src/
 │       ├── dashboard/page.tsx
 │       ├── kanban/page.tsx
 │       ├── calendar/page.tsx
-│       ├── flashcards/page.tsx
 │       ├── pomodoro/page.tsx
 │       ├── analytics/page.tsx
-│       ├── goals/page.tsx
 │       └── settings/page.tsx
 ├── components/
 │   ├── ui/                      # Radix-based primitives (Button, Card, Dialog, Panel, etc.)
@@ -43,18 +41,20 @@ src/
 │   ├── auth/                    # AuthProvider, AuthForm, ProfileMenu
 │   ├── sync/                    # SyncProvider for cloud sync
 │   ├── providers/               # AppProviders (Auth + Sync stack)
-│   ├── dashboard/               # Dashboard overview component
+│   ├── home/                    # Home (/dashboard): city, today's tasks, goals
+│   ├── city/                    # CityView (3D), CityScene (flat fallback), engine/
 │   ├── kanban/                  # Objective board, cards, dialogs
 │   ├── calendar/                # Month/week/day views
-│   ├── flashcards/              # Folders, sets, 3D gallery
-│   ├── pomodoro/                # Timers, session history, blob display
-│   ├── analytics/               # Focus trends, productivity charts
-│   ├── goals/                   # Daily/weekly targets with streak tracking
+│   ├── pomodoro/                # Focus: timer panel over the city, dialogs
+│   ├── analytics/               # Charts on Progress (/analytics)
+│   ├── rank/                    # Rank section on Progress
 │   └── landing/                 # Marketing page sections
 ├── hooks/
 │   ├── use-local-storage.ts     # Core persistence abstraction (pub/sub, cross-tab)
 │   ├── use-objectives.ts        # Kanban + calendar objectives (key: axon:kanban:objectives)
-│   ├── use-flashcards.ts        # Flashcard folders/sets
+│   ├── use-city.ts              # The city worked out from saved rewards
+│   ├── use-city-look.ts         # Chosen city and light (device-local only)
+│   ├── use-city-site.ts         # The building the running timer is putting up
 │   ├── use-goals.ts             # Goals with history and metadata
 │   ├── use-pomodoro-timers.ts   # Active timers (key: axon:pomodoro:timers)
 │   ├── use-pomodoro-sessions.ts # Session history (key: axon:pomodoro:sessions)
@@ -76,8 +76,8 @@ src/
 │   │   ├── engine.ts            # Push/pull/merge logic (last-write-wins)
 │   │   └── sync-provider.tsx    # React context with debounced push, periodic pull
 │   ├── supabase/
-│   │   ├── client.ts            # Singleton browser client, isSupabaseConfigured()
-│   │   └── storage.ts           # Flashcard image upload
+│   │   └── client.ts            # Singleton browser client, isSupabaseConfigured()
+│   ├── city/                    # City rules, rewards and saving (see docs/roadmap/city.md)
 │   ├── calendar/
 │   │   ├── ics.ts               # ICS export
 │   │   └── calendar-utils.ts    # Date/time helpers
@@ -88,9 +88,9 @@ src/
 │   └── constants/
 │       └── kanban-constants.ts  # Column order, default values
 ├── types/
-│   └── index.ts                 # All domain types (Objective, FlashcardSet, Goal, etc.)
+│   └── index.ts                 # All domain types (Objective, PomodoroSession, Goal, etc.)
 └── constants/
-    └── navigation.ts            # 8-route navigation config
+    └── navigation.ts            # Navigation config
 ```
 
 ---
@@ -107,14 +107,13 @@ src/
 
 **Key stores:**
 - `axon:kanban:objectives` — Core objective data (Kanban + Calendar)
-- `axon:flashcards:folders` — Folder list
-- `axon:flashcards:sets` — Card sets with mastery
 - `axon:pomodoro:timers` — Active timer instances
 - `axon:pomodoro:sessions` — Historical sessions
 - `axon:goals` — Daily/weekly goal targets
 - `axon:goals:history` — Closed-period goal data
 - `axon:goals:meta` — Singleton: current period keys
 - `axon:progress:v1` — Singleton: XP, level, rank, streaks, productivity
+- `axon:city:buildings` — City rewards, append-only (see `docs/roadmap/city.md`)
 
 ### 2. Domain Hooks Pattern
 
@@ -153,7 +152,7 @@ These hooks are the **API** for feature components. Business logic lives here, n
 ```
 
 **Sync behavior:**
-- Full sync on sign-in
+- Full sync on sign-in (pulls, then pushes)
 - Debounced push (1.2s delay) after writes to synced keys
 - Pull every 60s when tab is visible
 - Full sync on reconnect
@@ -161,7 +160,7 @@ These hooks are the **API** for feature components. Business logic lives here, n
 
 **Device-local prefs (not synced):**
 - Calendar view mode (month/week/day)
-- Pomodoro display mode (ring/blob)
+- Chosen city and light
 
 ### 5. Page Structure (Thin Pages, Fat Components)
 
@@ -193,13 +192,11 @@ Business logic lives in:
 
 | Feature | Path | Key Files | Store Key |
 |---------|------|-----------|-----------|
-| **Dashboard** | `/dashboard` | `dashboard-overview.tsx` | N/A (computed) |
-| **Kanban** | `/kanban` | `kanban-board.tsx`, `kanban-card.tsx`, `objective-dialog.tsx` | `axon:kanban:objectives` |
+| **Home** | `/dashboard` | `home-page.tsx`, `city-hero.tsx`, `today-list.tsx`, `goals-panel.tsx` | `axon:city:buildings`, `axon:goals`, `axon:goals:history`, `axon:goals:meta` |
+| **Board** | `/kanban` | `kanban-board.tsx`, `kanban-card.tsx`, `objective-dialog.tsx` | `axon:kanban:objectives` |
 | **Calendar** | `/calendar` | `calendar-page.tsx`, `calendar-header.tsx` | `axon:kanban:objectives` (filtered) |
-| **Flashcards** | `/flashcards` | `flashcards-section.tsx`, 3D gallery | `axon:flashcards:folders`, `axon:flashcards:sets` |
-| **Pomodoro** | `/pomodoro` | `pomodoro-*` components, ambient blob display | `axon:pomodoro:timers`, `axon:pomodoro:sessions` |
-| **Analytics** | `/analytics` | `analytics-overview.tsx` | Computed from sessions + objectives |
-| **Goals** | `/goals` | `goals-overview.tsx` | `axon:goals`, `axon:goals:history`, `axon:goals:meta` |
+| **Focus** | `/pomodoro` | `focus-city.tsx`, `timer-panel.tsx`, `timer-fullscreen.tsx` | `axon:pomodoro:timers`, `axon:pomodoro:sessions` |
+| **Progress** | `/analytics` | `rank-section.tsx`, `analytics-overview.tsx` | Computed from sessions + objectives |
 | **Settings** | `/settings` | `settings/page.tsx` | Cloud sync status, notification prefs |
 
 ### Kanban Objectives
@@ -236,7 +233,7 @@ interface Objective {
 
 ### Pomodoro
 
-Supports multiple timers linked to objectives or standalone personal timers.
+One timer at a time, for a task or on its own. The building it will earn goes up in the city behind it.
 
 Structures:
 ```typescript
@@ -246,7 +243,6 @@ interface PomodoroTimerInstance {
   duration: number;
   remaining: number;
   isRunning: boolean;
-  displayMode: 'ring' | 'blob';
 }
 
 interface PomodoroSession {
@@ -258,19 +254,14 @@ interface PomodoroSession {
 ```
 
 **Features:**
-- Digital ring display + ambient blob mode
+- Clock over the 3D city, with a full screen mode
 - Session history
 - Cross-page notifications
 - Finish dialogs with notes
 
-### Flashcards
+### City
 
-Hierarchical: Folders → Sets → Cards with mastery tracking.
-
-**Features:**
-- 3D dome gallery (Three.js / OGL)
-- Study mode with spaced-repetition-like tracking
-- Optional folder cover image upload (Supabase Storage when signed in)
+Every finished focus session, task or event saves one row, which becomes a building. `cityAt(rows, now)` works out what stands. The 3D view is `src/components/city/engine/` (plain JavaScript, types in `view.d.ts`). On screen, objectives are called **tasks**. Rules, storage and progress: `docs/roadmap/city.md`. Try it without signing in at `/city-preview` (development only).
 
 ### XP & Progression System
 
@@ -290,18 +281,17 @@ Singleton store: `axon:progress:v1`
 ### Supabase Schema
 
 - **`profiles`** — User metadata + `onboarding_seen` JSONB
-- **Entity tables:** `objectives`, `flashcard_folders`, `flashcard_sets`, `pomodoro_sessions`, `pomodoro_timers`, `goals`, `goal_history`, `notifications`
+- **Entity tables:** `objectives`, `pomodoro_sessions`, `pomodoro_timers`, `goals`, `goal_history`, `notifications`, `city_buildings`
   - Composite PK: `(user_id, id)` — browser generates IDs, not globally unique
   - Last-write-wins via `updatedAt` timestamp
 - **Singleton tables:** `progress`, `goals_meta` — one row per user
-- **Storage bucket:** `flashcard-images` — public read, user-scoped write via RLS
 
 ### Sync Engine
 
 **`src/lib/sync/engine.ts`** implements:
 1. **Push** — Debounced (1.2s) writes to Supabase after local mutations
 2. **Pull** — Periodic (60s) full table pull when tab visible
-3. **Merge** — Last-write-wins by `updatedAt`; new local IDs merged with server data
+3. **Merge** — Last-write-wins by `updatedAt`; new local IDs merged with server data. XP keeps the higher totals (`mergeProgress`)
 
 **`collections.ts`** maps:
 - `axon:kanban:objectives` ↔ `objectives` table
@@ -332,7 +322,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
 **Without these vars:** Sign-in is unavailable and every dashboard route redirects to `/login` indefinitely — the app is not usable beyond the marketing pages.
 
-**With these vars:** Sign-in, cloud sync, and flashcard image storage all work as intended.
+**With these vars:** Sign-in and cloud sync work as intended.
 
 Full setup guide: `docs/supabase-setup.md`
 
@@ -345,7 +335,7 @@ Full setup guide: `docs/supabase-setup.md`
 | **Framework** | Next.js 15.5 (App Router), React 18, TypeScript 5.6 |
 | **Styling** | Tailwind CSS v4, Radix UI, CVA, clsx/tailwind-merge |
 | **Animation** | Framer Motion, GSAP, Lenis, Motion |
-| **3D/Visual** | Three.js, OGL, react-parallax-tilt |
+| **3D/Visual** | Three.js (city), OGL |
 | **Drag-drop** | @dnd-kit (Kanban + Calendar) |
 | **Forms** | React Hook Form, Zod, @hookform/resolvers |
 | **Charts** | Recharts |
@@ -366,6 +356,7 @@ npm run dev        # Start dev server (http://localhost:3000)
 npm run build      # Production build
 npm run start      # Run production server
 npm run lint       # ESLint check
+npm test           # Vitest (src/**/*.test.ts, .test.tsx)
 npm run demo:cinematic  # Generate demo video/gif (Playwright + ffmpeg) — not currently linked from README
 ```
 
@@ -379,8 +370,9 @@ import { Button } from '@/components/ui/button';
 
 ### Routing
 
-8 main routes (defined in `src/constants/navigation.ts`):
-- Dashboard, Kanban, Calendar, Flashcards, Pomodoro, Analytics, Goals, Settings
+6 main routes (defined in `src/constants/navigation.ts`):
+- Home (`/dashboard`), Board (`/kanban`), Calendar, Focus (`/pomodoro`), Progress (`/analytics`), Settings
+- `/goals`, `/rank` and `/flashcards` redirect (`next.config.mjs`)
 
 Landing page (`/`) is separate from `(app)` shell.
 
@@ -408,7 +400,7 @@ Landing page (`/`) is separate from `(app)` shell.
 3. **No mock data** — Analytics, goals, and dashboards read from real objectives and sessions.
 4. **Dark by default, light mode in Settings** — the `(app)` dashboard supports both via `data-theme`; the `/` homepage is always dark.
 5. **Composite user IDs** — Objectives use `(user_id, id)` composite keys in Supabase; browser generates IDs.
-6. **Device-local prefs** — Calendar view, pomodoro display mode stay device-local (not synced).
+6. **Device-local prefs** — Calendar view and the chosen city stay device-local (not synced).
 7. **Last-write-wins sync** — Conflict resolution uses `updatedAt` timestamp; later write wins.
 8. **No graceful degradation today** — missing Supabase env vars make the dashboard completely inaccessible (perpetual redirect to `/login`); there is no offline-only mode currently.
 

@@ -101,7 +101,7 @@ function buildSimpleShot({ raw, tailSeconds, dur, caption, visual }) {
 function buildSpeedRampShot({ raw, tailSeconds, seg1SourceSec, seg1Speed, seg2Speed, caption }) {
   // Cuts the tail window into an anticipation segment (held/slowed) and a
   // snap segment (sped through the action) — the soccer-kick speed-ramp
-  // pattern, applied to the kanban drag and the flashcard flip. The output
+  // pattern, applied to the board drag. The output
   // duration is *derived* from the speed math (not force-truncated) so nothing
   // gets cut off mid-action.
   const seg2SourceSec = tailSeconds - seg1SourceSec;
@@ -169,7 +169,7 @@ shots.push({
     raw: "1-dashboard.webm",
     tailSeconds: 3.4,
     dur: 2.0,
-    caption: "DASHBOARD",
+    caption: "HOME",
     visual: kenBurnsFilter(2.0, { zoomTo: 1.09, focusY: 0.42 }),
   }),
   transitionOut: "smoothleft",
@@ -182,7 +182,7 @@ shots.push({
     seg1SourceSec: 2.0,
     seg1Speed: 0.85,
     seg2Speed: 1.9,
-    caption: "KANBAN BOARD",
+    caption: "BOARD",
   }),
   transitionOut: "wiperight",
 });
@@ -210,37 +210,14 @@ shots.push({
 });
 
 shots.push({
-  ...buildSpeedRampShot({
-    raw: "5-flashcards.webm",
-    tailSeconds: 3.4,
-    seg1SourceSec: 1.5,
-    seg1Speed: 0.85,
-    seg2Speed: 1.6,
-    caption: "FLASHCARDS",
-  }),
-  transitionOut: "dissolve",
-});
-
-shots.push({
   ...buildSimpleShot({
-    raw: "6-analytics.webm",
+    raw: "5-progress.webm",
     tailSeconds: 2.9,
     dur: 1.6,
-    caption: "ANALYTICS",
+    caption: "PROGRESS",
     visual: kenBurnsFilter(1.6, { zoomTo: 1.1, focusY: 0.4 }),
   }),
   transitionOut: "smoothright",
-});
-
-shots.push({
-  ...buildSimpleShot({
-    raw: "7-goals.webm",
-    tailSeconds: 2.5,
-    dur: 1.5,
-    caption: "GOALS & STREAKS",
-    visual: kenBurnsFilter(1.5, { zoomTo: 1.07 }),
-  }),
-  transitionOut: "fadeblack",
 });
 
 shots.push(buildTitleCard({ image: "outro.png", dur: 1.7, zoomTo: 1.03 }));

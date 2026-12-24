@@ -68,6 +68,8 @@ function createId() {
 interface GoalsMeta {
   lastDailyKey: string | null;
   lastWeeklyKey: string | null;
+  /** Last local change. Cloud sync keeps the later copy. */
+  updatedAt?: string;
 }
 
 const DEFAULT_META: GoalsMeta = { lastDailyKey: null, lastWeeklyKey: null };
@@ -251,6 +253,7 @@ function normalizeMeta(value: unknown): GoalsMeta {
   return {
     lastDailyKey: typeof v.lastDailyKey === "string" ? v.lastDailyKey : null,
     lastWeeklyKey: typeof v.lastWeeklyKey === "string" ? v.lastWeeklyKey : null,
+    updatedAt: typeof v.updatedAt === "string" ? v.updatedAt : undefined,
   };
 }
 
@@ -576,7 +579,7 @@ export function useGoals() {
       seeded.length !== history.length || seeded.some((entry, i) => entry.id !== history[i]?.id);
 
     if (historyChanged) setRawHistory(seeded);
-    if (metaChanged) setRawMeta(nextMeta);
+    if (metaChanged) setRawMeta({ ...nextMeta, updatedAt: new Date().toISOString() });
   }, [
     hydrated,
     meta,

@@ -18,7 +18,7 @@ const READS: { table: string; column: string }[] = [
   { table: "progress", column: "user_id" },
   { table: "goals", column: "id" },
   { table: "pomodoro_sessions", column: "id" },
-  { table: "flashcard_sets", column: "id" },
+  { table: "city_buildings", column: "id" },
 ];
 
 const MIN_SUCCESSFUL_QUERIES = 3;

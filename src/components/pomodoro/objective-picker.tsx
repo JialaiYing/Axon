@@ -22,7 +22,7 @@ export function ObjectivePicker({
     <div className="flex w-full flex-col">
       {sorted.length === 0 ? (
         <p className="py-8 text-center text-[14px] text-muted-foreground">
-          No objectives yet.
+          No tasks yet.
         </p>
       ) : (
         <ul className="flex max-h-[5.75rem] flex-col overflow-y-auto overscroll-contain">

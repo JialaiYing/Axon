@@ -31,6 +31,7 @@ interface TimeGridProps {
   onResumeTimer: (timerId: string) => void;
   onReschedule: (objective: Objective, input: ScheduleInput) => void;
   onUnschedule: (objective: Objective) => void;
+  onMarkDone: (objective: Objective) => void;
   onViewEdit: (objective: Objective) => void;
   onAddAt: (day: Date, minutes: number) => void;
   /** Renders a header cell above each day column (weekday/date, "today" pill, etc). */
@@ -47,6 +48,7 @@ function DayColumn({
   onResumeTimer,
   onReschedule,
   onUnschedule,
+  onMarkDone,
   onViewEdit,
   onAddAt,
 }: Pick<
@@ -59,6 +61,7 @@ function DayColumn({
   | "onResumeTimer"
   | "onReschedule"
   | "onUnschedule"
+  | "onMarkDone"
   | "onViewEdit"
   | "onAddAt"
 > & { day: Date }) {
@@ -102,6 +105,7 @@ function DayColumn({
           onResumeTimer={onResumeTimer}
           onReschedule={onReschedule}
           onUnschedule={onUnschedule}
+          onMarkDone={onMarkDone}
           onViewEdit={onViewEdit}
           onResizeCommit={(objective, minutes) => onReschedule(objective, { start: event.start.toISOString(), durationMinutes: minutes })}
         />

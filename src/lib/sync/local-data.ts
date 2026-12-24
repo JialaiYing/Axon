@@ -2,6 +2,19 @@ import { readLocalStorage, writeLocalStorage } from "@/hooks/use-local-storage";
 import { SYNC_COLLECTIONS } from "@/lib/sync/collections";
 import { clearSyncDeleteState } from "@/lib/sync/tombstones";
 
+/** Left behind by features that no longer exist. Nothing reads or syncs these. */
+const RETIRED_KEYS = ["axon:flashcards:folders", "axon:flashcards:sets"] as const;
+
+export function removeRetiredData() {
+  for (const key of RETIRED_KEYS) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 /** Remembers which account last synced on this device. */
 export const LAST_USER_KEY = "axon:sync:lastUserId";
 

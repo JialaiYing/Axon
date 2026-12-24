@@ -1,16 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Maximize2, Target, Coffee } from "lucide-react";
-import { AppPage } from "@/components/layout/app-page";
+import { Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/ui/confetti";
-import { TimerDisplay } from "@/components/pomodoro/timer-display";
+import { FocusCity } from "@/components/pomodoro/focus-city";
+import { TimerPanel } from "@/components/pomodoro/timer-panel";
 import { TimerControls } from "@/components/pomodoro/timer-controls";
 import { TimerFullscreenOverlay } from "@/components/pomodoro/timer-fullscreen";
 import { FinishSessionDialog } from "@/components/pomodoro/finish-session-dialog";
 import { SessionSummaryDialog } from "@/components/pomodoro/session-summary-dialog";
-import { PhaseTransitionDialog } from "@/components/pomodoro/phase-transition-dialog";
+import { PhaseChoices } from "@/components/pomodoro/phase-choices";
 import { PomodoroStartMenu } from "@/components/pomodoro/pomodoro-start-menu";
 import { useShellChrome } from "@/components/layout/shell-chrome";
 import { useObjectives } from "@/hooks/use-objectives";
@@ -35,7 +35,6 @@ export default function PomodoroPage() {
     stopTimer,
     removeTimer,
     extendTimer,
-    restartTimer,
     advancePhase,
   } = usePomodoroTimers();
   const { preferences: focusPreferences } = useFocusPreferences();
@@ -48,14 +47,11 @@ export default function PomodoroPage() {
   const [celebrateKey, setCelebrateKey] = React.useState(0);
   const [finishQueue, setFinishQueue] = React.useState<string[]>([]);
   const [summaryQueue, setSummaryQueue] = React.useState<string[]>([]);
-  const [phasePromptId, setPhasePromptId] = React.useState<string | null>(null);
   const [addToKanban, setAddToKanban] = React.useState(false);
   const [personalLinkedObjectiveId, setPersonalLinkedObjectiveId] = React.useState<string | null>(null);
   const [fullscreenTimerId, setFullscreenTimerId] = React.useState<string | null>(null);
-  const dismissedPhasePromptIds = React.useRef<Set<string>>(new Set());
 
   const activeTimer = timers[0] ?? null;
-  const hasActiveTimer = activeTimer !== null;
 
   const activeObjectiveIds = React.useMemo(
     () =>
@@ -78,6 +74,15 @@ export default function PomodoroPage() {
     () => eligibleObjectives.find((o) => o.id === selectedId) ?? null,
     [eligibleObjectives, selectedId]
   );
+
+  // Home links here with a task already chosen.
+  React.useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("task");
+    if (!id) return;
+    setSource("objective");
+    setSelectedId(id);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   const fullscreenTimer = React.useMemo(
     () => timers.find((t) => t.id === fullscreenTimerId) ?? null,
@@ -156,35 +161,6 @@ export default function PomodoroPage() {
     setFocusLock(Boolean(fullscreenTimerId));
     return () => setFocusLock(false);
   }, [fullscreenTimerId, setFocusLock]);
-
-  React.useEffect(() => {
-    // Drop dismiss markers for timers that left Ready or were removed.
-    for (const id of [...dismissedPhasePromptIds.current]) {
-      const t = timers.find((x) => x.id === id);
-      if (!t || !isAwaitingPhaseTransition(t)) dismissedPhasePromptIds.current.delete(id);
-    }
-
-    if (phasePromptId && timers.some((t) => t.id === phasePromptId && isAwaitingPhaseTransition(t))) {
-      return;
-    }
-    if (phasePromptId && !timers.some((t) => t.id === phasePromptId)) {
-      setPhasePromptId(null);
-    }
-    const awaiting = timers.find((t) => isAwaitingPhaseTransition(t));
-    if (
-      awaiting &&
-      !dismissedPhasePromptIds.current.has(awaiting.id) &&
-      !finishQueue.includes(awaiting.id) &&
-      !summaryQueue.includes(awaiting.id)
-    ) {
-      setPhasePromptId(awaiting.id);
-    }
-  }, [timers, phasePromptId, finishQueue, summaryQueue]);
-
-  const phasePromptTimer = React.useMemo(
-    () => timers.find((t) => t.id === phasePromptId) ?? null,
-    [timers, phasePromptId]
-  );
 
   const activeFinishId = finishQueue[0] ?? null;
   const activeFinishTimer = React.useMemo(
@@ -280,7 +256,6 @@ export default function PomodoroPage() {
   function handleStop(id: string) {
     const timer = timers.find((t) => t.id === id);
     if (fullscreenTimerId === id) setFullscreenTimerId(null);
-    if (phasePromptId === id) setPhasePromptId(null);
     if (!timer) return;
 
     if (isAwaitingPhaseTransition(timer) && (timer.phase ?? "work") === "work" && timer.objectiveId) {
@@ -315,34 +290,6 @@ export default function PomodoroPage() {
     dequeueSummary(id);
   }
 
-  function handleStopSessionFromPhasePrompt() {
-    if (!phasePromptTimer) return;
-    const id = phasePromptTimer.id;
-    setPhasePromptId(null);
-    handleStop(id);
-  }
-
-  function handleStartBreak() {
-    if (!phasePromptTimer) return;
-    const id = phasePromptTimer.id;
-    setPhasePromptId(null);
-    advancePhase(id, "start-break");
-  }
-
-  function handleSkipBreak() {
-    if (!phasePromptTimer) return;
-    const id = phasePromptTimer.id;
-    setPhasePromptId(null);
-    advancePhase(id, "skip-break");
-  }
-
-  function handleStartWork() {
-    if (!phasePromptTimer) return;
-    const id = phasePromptTimer.id;
-    setPhasePromptId(null);
-    advancePhase(id, "start-work");
-  }
-
   function handleSummaryContinue() {
     if (!activeSummaryTimer) return;
     removeTimer(activeSummaryTimer.id);
@@ -371,136 +318,85 @@ export default function PomodoroPage() {
     dequeueFinish(activeFinishTimer.id);
   }
 
-  function handleRestartTimer(id: string) {
-    restartTimer(id);
-    setPhasePromptId(null);
-    dequeueFinish(id);
-    dequeueSummary(id);
-  }
-
-  function handleContinuePhase(id: string) {
-    const timer = timers.find((t) => t.id === id);
-    if (!timer || !isAwaitingPhaseTransition(timer)) return;
-    dismissedPhasePromptIds.current.delete(id);
-    setPhasePromptId(id);
-  }
-
   const canStart = source === "objective" ? Boolean(selectedObjective) : true;
 
   const activePhase = activeTimer?.phase ?? "work";
   const cyclesBeforeLong = focusPreferences.cyclesBeforeLongBreak;
   const cycleDisplay = activeTimer
     ? activePhase === "work"
-      ? `${Math.min(activeTimer.cycleIndex + 1, cyclesBeforeLong)}/${cyclesBeforeLong}`
-      : `${activeTimer.cycleIndex}/${cyclesBeforeLong}`
+      ? `${Math.min(activeTimer.cycleIndex + 1, cyclesBeforeLong)} of ${cyclesBeforeLong}`
+      : `${activeTimer.cycleIndex} of ${cyclesBeforeLong}`
     : null;
 
-  const nextBreakIsLong = Boolean(
-    phasePromptTimer &&
-      phasePromptTimer.phase === "work" &&
-      phasePromptTimer.cycleIndex + 1 >= cyclesBeforeLong
-  );
-
-  const startPanel = (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 pt-6">
-      <PomodoroStartMenu
-        source={source}
-        onSourceChange={setSource}
-        hydrated={hydrated}
-        objectives={eligibleObjectives}
-        selectedId={selectedId}
-        onSelect={(o: Objective) => setSelectedId(o.id)}
-        personalLabel={personalLabel}
-        onPersonalLabelChange={setPersonalLabel}
-        workMinutes={focusPreferences.workMinutes}
-        addToKanban={addToKanban}
-        onAddToKanbanChange={handleAddToKanbanChange}
-        canStart={canStart}
-        onStart={handleStartNewTimer}
-      />
-    </div>
-  );
-
-  const activeTimerView = activeTimer ? (
-    <div className="flex w-full max-w-xl flex-col items-center gap-5 px-2">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-muted-foreground">
-          {activePhase === "work" ? (
-            activeTimer.source === "objective" ? (
-              <Target className="h-3.5 w-3.5" />
-            ) : (
-              <Coffee className="h-3.5 w-3.5" />
-            )
-          ) : (
-            <Coffee className="h-3.5 w-3.5" />
-          )}
-          {phaseLabel(activePhase)}
-          {cycleDisplay ? (
-            <span className="font-mono tabular-nums text-muted-foreground/80">· {cycleDisplay}</span>
-          ) : null}
-        </span>
-        {isAwaitingPhaseTransition(activeTimer) && (
-          <span className="text-[14px] font-medium text-success">Ready</span>
-        )}
-      </div>
-
-      <h2
-        className="max-w-xl truncate px-2 text-center text-xl font-semibold tracking-tight text-foreground sm:text-2xl"
-        title={activeTimer.label}
-      >
-        {activeTimer.label}
-      </h2>
-
-      <TimerDisplay
-        remainingSeconds={
-          activeTimer.status === "finished"
-            ? activeTimer.durationSeconds
-            : remainingSecondsOf(activeTimer)
-        }
-        totalSeconds={activeTimer.durationSeconds || 1}
-        size={440}
-      />
-
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <TimerControls
-          status={activeTimer.status}
-          showRestart={isAwaitingPhaseTransition(activeTimer)}
-          onContinue={
-            isAwaitingPhaseTransition(activeTimer) && phasePromptId !== activeTimer.id
-              ? () => handleContinuePhase(activeTimer.id)
-              : undefined
-          }
-          onPause={() => pauseTimer(activeTimer.id)}
-          onResume={() => resumeTimer(activeTimer.id)}
-          onStop={() => handleStop(activeTimer.id)}
-          onRestart={() => handleRestartTimer(activeTimer.id)}
-        />
-        {!isAwaitingPhaseTransition(activeTimer) && activeTimer.status !== "finished" && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="shadow-none"
-            onClick={() => setFullscreenTimerId(activeTimer.id)}
-            aria-label="Open focus mode"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-            Focus mode
-          </Button>
-        )}
-      </div>
-    </div>
-  ) : null;
+  const awaiting = activeTimer !== null && isAwaitingPhaseTransition(activeTimer);
 
   return (
-    <AppPage title="Pomodoro" hideHeader={hasActiveTimer}>
-      <div
-        className={
-          hasActiveTimer
-            ? "flex min-h-[calc(100dvh-6rem)] w-full flex-col items-center justify-center py-4"
-            : "flex w-full flex-col items-center py-2"
-        }
-      >
-        {!hasActiveTimer ? startPanel : activeTimerView}
+    <>
+      <div className="relative h-[calc(100dvh-6rem)] min-h-[30rem] overflow-hidden rounded-xl md:h-[calc(100dvh-7rem)]">
+        <h1 className="sr-only">Focus</h1>
+        {/* Full screen has its own city, so this one steps aside. */}
+        {!fullscreenTimer && (
+          <FocusCity>
+            {activeTimer ? (
+              <TimerPanel
+                timer={activeTimer}
+                remainingSeconds={
+                  activeTimer.status === "finished"
+                    ? activeTimer.durationSeconds
+                    : remainingSecondsOf(activeTimer)
+                }
+                cycle={cycleDisplay}
+              >
+                {awaiting ? (
+                  <PhaseChoices
+                    phase={activePhase}
+                    nextBreakIsLong={activeTimer.cycleIndex + 1 >= cyclesBeforeLong}
+                    onStartBreak={() => advancePhase(activeTimer.id, "start-break")}
+                    onSkipBreak={() => advancePhase(activeTimer.id, "skip-break")}
+                    onStartWork={() => advancePhase(activeTimer.id, "start-work")}
+                    onStop={() => handleStop(activeTimer.id)}
+                  />
+                ) : (
+                  <>
+                    <TimerControls
+                      status={activeTimer.status}
+                      onPause={() => pauseTimer(activeTimer.id)}
+                      onResume={() => resumeTimer(activeTimer.id)}
+                      onStop={() => handleStop(activeTimer.id)}
+                    />
+                    {activeTimer.status !== "finished" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="shadow-none"
+                        onClick={() => setFullscreenTimerId(activeTimer.id)}
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        Full screen
+                      </Button>
+                    )}
+                  </>
+                )}
+              </TimerPanel>
+            ) : (
+              <PomodoroStartMenu
+                source={source}
+                onSourceChange={setSource}
+                hydrated={hydrated}
+                objectives={eligibleObjectives}
+                selectedId={selectedId}
+                onSelect={(o: Objective) => setSelectedId(o.id)}
+                personalLabel={personalLabel}
+                onPersonalLabelChange={setPersonalLabel}
+                workMinutes={focusPreferences.workMinutes}
+                addToKanban={addToKanban}
+                onAddToKanbanChange={handleAddToKanbanChange}
+                canStart={canStart}
+                onStart={handleStartNewTimer}
+              />
+            )}
+          </FocusCity>
+        )}
       </div>
 
       <ConfettiBurst triggerKey={celebrateKey} />
@@ -516,23 +412,6 @@ export default function PomodoroPage() {
           handleStop(fullscreenTimer.id);
         }}
         onExit={exitFocusMode}
-      />
-
-      <PhaseTransitionDialog
-        open={phasePromptTimer !== null && activeFinishId === null && activeSummaryId === null}
-        onOpenChange={(open) => {
-          if (!open && phasePromptTimer) {
-            dismissedPhasePromptIds.current.add(phasePromptTimer.id);
-            setPhasePromptId(null);
-          }
-        }}
-        phase={phasePromptTimer?.phase ?? "work"}
-        label={phasePromptTimer?.label ?? ""}
-        nextBreakIsLong={nextBreakIsLong}
-        onStartBreak={handleStartBreak}
-        onSkipBreak={handleSkipBreak}
-        onStartWork={handleStartWork}
-        onStopSession={handleStopSessionFromPhasePrompt}
       />
 
       <FinishSessionDialog
@@ -554,6 +433,6 @@ export default function PomodoroPage() {
         stats={summaryStats}
         onContinue={handleSummaryContinue}
       />
-    </AppPage>
+    </>
   );
 }

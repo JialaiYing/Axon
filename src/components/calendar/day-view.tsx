@@ -17,6 +17,7 @@ interface DayViewProps {
   onResumeTimer: (timerId: string) => void;
   onReschedule: (objective: Objective, input: ScheduleInput) => void;
   onUnschedule: (objective: Objective) => void;
+  onMarkDone: (objective: Objective) => void;
   onViewEdit: (objective: Objective) => void;
   onAddAt: (day: Date, minutes: number) => void;
 }

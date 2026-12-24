@@ -4,6 +4,7 @@ import * as React from "react";
 import { arrayMove } from "@dnd-kit/sortable";
 import { useLocalStorage, asArray, dedupeById } from "@/hooks/use-local-storage";
 import { removeActiveTimersForObjective } from "@/hooks/use-pomodoro-timers";
+import { awardObjective } from "@/lib/city/store";
 import { awardObjectiveCompletionXp } from "@/lib/progress/store";
 import { MOCK_OBJECTIVES } from "@/lib/mock-objectives";
 import { daysSince } from "@/lib/kanban-utils";
@@ -19,7 +20,8 @@ import type {
   Subtask,
 } from "@/types";
 
-const STORAGE_KEY = "axon:kanban:objectives";
+export const OBJECTIVES_STORAGE_KEY = "axon:kanban:objectives";
+const STORAGE_KEY = OBJECTIVES_STORAGE_KEY;
 const OBJECTIVE_STATUSES = new Set(["todo", "in-progress", "done", "recycled"]);
 const PRIORITIES = new Set(["low", "medium", "high", "urgent"]);
 const RECURRENCES = new Set<Recurrence>(["none", "daily", "weekly"]);
@@ -142,7 +144,7 @@ function normalizeObjective(value: Objective): Objective | null {
 
   return {
     ...value,
-    title: typeof value.title === "string" && value.title.trim() ? value.title : "Untitled objective",
+    title: typeof value.title === "string" && value.title.trim() ? value.title : "Untitled task",
     description: typeof value.description === "string" ? value.description : undefined,
     subject: typeof value.subject === "string" && value.subject.trim() ? value.subject : "General",
     priority,
@@ -183,6 +185,12 @@ function normalizeObjectives(value: unknown): Objective[] {
   return dedupeById(asArray<Objective>(value))
     .map(normalizeObjective)
     .filter((objective): objective is Objective => objective !== null);
+}
+
+/** XP and a building. Both pay once per objective, however often it's finished. */
+function rewardCompletion(objective: Objective) {
+  awardObjectiveCompletionXp(objective);
+  awardObjective(objective);
 }
 
 export function useObjectives() {
@@ -283,7 +291,7 @@ export function useObjectives() {
         })
       );
       if (isNowDone && current) {
-        awardObjectiveCompletionXp({ ...current, ...patch, completedAt: now });
+        rewardCompletion({ ...current, ...patch, completedAt: now });
       }
     },
     [objectives, setObjectives]
@@ -334,7 +342,7 @@ export function useObjectives() {
         result.splice(lastDestIndex + 1, 0, next);
         return result;
       });
-      if (completedObjective) awardObjectiveCompletionXp(completedObjective);
+      if (completedObjective) rewardCompletion(completedObjective);
     },
     [setObjectives]
   );
@@ -385,7 +393,7 @@ export function useObjectives() {
           return next;
         })
       );
-      if (completedObjective) awardObjectiveCompletionXp(completedObjective);
+      if (completedObjective) rewardCompletion(completedObjective);
     },
     [setObjectives]
   );
@@ -410,15 +418,16 @@ export function useObjectives() {
    * partial time if the timer was stopped early.
    */
   const logStudyTime = React.useCallback(
-    (id: string, minutes: number) => {
+    (id: string, minutes: number, sessionId: string = createId()) => {
       if (minutes <= 0) return;
       const now = new Date().toISOString();
       setObjectives((prev) =>
         prev.map((objective) => {
           if (objective.id !== id) return objective;
+          if (objective.studySessions?.some((s) => s.id === sessionId)) return objective;
           const sessions = [
             ...(objective.studySessions ?? []),
-            { id: createId(), date: now, minutes },
+            { id: sessionId, date: now, minutes },
           ];
           const totalMinutes = sessions.reduce((sum, s) => sum + s.minutes, 0);
           // Checklist-derived progress wins over study-time estimates.

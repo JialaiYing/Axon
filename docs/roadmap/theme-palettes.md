@@ -4,7 +4,7 @@
 **Consumers:** `src/app/globals.css` (`data-palette` overrides), `src/lib/palettes/catalog.ts`, Settings Appearance, Rank unlock preview.  
 **Rule:** implement CSS by copying these tables — do not invent new hex values in code.
 
-City / skyline and ambient Dashboard WebGL backgrounds are **out of scope**. Rank stays. Unlock ≠ equip.
+Ambient Dashboard WebGL backgrounds are **out of scope**. The city has its own plan (`city.md`). Rank stays. Unlock ≠ equip.
 
 ---
 

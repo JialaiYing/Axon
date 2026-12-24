@@ -7,7 +7,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Menu, X } from "lucide-react";
 import { AxonLogo } from "@/components/brand/axon-logo";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, NAV_PRIMARY, NAV_PROGRESS } from "@/constants/navigation";
+import { NAV_PRIMARY, NAV_SETTINGS } from "@/constants/navigation";
 
 export function MobileNav() {
   const [open, setOpen] = React.useState(false);
@@ -58,39 +58,7 @@ export function MobileNav() {
               );
             })}
 
-            <p className="mt-3 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              {NAV_PROGRESS.label}
-            </p>
-            {NAV_PROGRESS.children.map((item) => {
-              const isActive = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-accent-muted text-accent"
-                      : "text-muted hover:bg-card-hover hover:text-foreground"
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      "h-4 w-4",
-                      item.href === "/rank"
-                        ? "text-warning"
-                        : isActive
-                          ? "text-accent"
-                          : "text-foreground/55"
-                    )}
-                  />
-                  {item.label}
-                </Link>
-              );
-            })}
-
-            {NAV_ITEMS.filter((i) => i.href === "/settings").map((item) => {
+            {[NAV_SETTINGS].map((item) => {
               const isActive = pathname === item.href;
               const Icon = item.icon;
               return (

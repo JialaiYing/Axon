@@ -222,8 +222,8 @@ export function KanbanBoard() {
       ) : isBoardEmpty ? (
         <EmptyState
           icon={<ListTodo />}
-          title="No objectives yet"
-          actionLabel="New objective"
+          title="No tasks yet"
+          actionLabel="New task"
           actionSize="lg"
           className="min-h-[min(70vh,36rem)]"
           onAction={() => setDialogState({ mode: "create", status: "todo" })}
@@ -299,13 +299,13 @@ export function KanbanBoard() {
       <ConfirmDialog
         open={deleteTarget !== null}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
-        title="Delete this objective?"
+        title="Delete this task?"
         description={
           deleteTarget
             ? `"${deleteTarget.title}" will be permanently removed. This can't be undone.`
             : ""
         }
-        confirmLabel="Delete objective"
+        confirmLabel="Delete task"
         onConfirm={() => {
           if (deleteTarget) deleteObjective(deleteTarget.id);
         }}

@@ -8,13 +8,11 @@ A **study productivity dashboard** for students who struggle with distraction an
 
 ## Key Features
 
-* **Dashboard:** Today agenda, up-next queue, streak/XP, personalized “Good morning, {name}” greetings, unlockable ambient backgrounds as you rank up.
-* **Kanban:** Objectives with drag-and-drop, priorities, recycle bin, Advanced recurrence/dependencies.
+* **Home:** A 3D city that grows from finished work, today's tasks, and goals. 14 cities to pick from.
+* **Board:** Tasks with drag-and-drop, priorities, recycle bin, recurrence and dependencies.
 * **Calendar:** Month/week/day scheduling + agenda panel.
-* **Pomodoro + Focus Mode:** Multi-timers, session summaries, lockdown overlay with exit confirmation.
-* **Flashcards:** Set grid by default, optional visual gallery, 2D study flip cards.
-* **Analytics:** High-signal charts (focus trend, completion, streak heatmap) + optional deeper insights.
-* **Goals:** Seeded study goals **plus** personal open-ended daily/weekly goals you track manually.
+* **Focus:** A timer with breaks. The building you're earning goes up as it runs.
+* **Progress:** Rank, XP and charts of your focus time and tasks.
 * **Auth (required):** Dedicated [`/login`](src/app/login) page. Create an account (email or Google via Supabase) to use the dashboard — guest / anonymous access is not available.
 * **Themes:** Dark and light modes in Settings.
 * **Legal:** [`/terms`](src/app/terms) and [`/privacy`](src/app/privacy).
@@ -27,7 +25,7 @@ A **study productivity dashboard** for students who struggle with distraction an
 - **Next.js 15** (App Router) · **React 18** · **TypeScript**
 - **Tailwind CSS v4** · Radix UI · Framer Motion · GSAP / Lenis
 - **Supabase** (required auth + sync) · **Recharts** · **dnd-kit**
-- **OGL / Three.js** ambient effects · React Bits–style backgrounds (registry in `components.json`)
+- **Three.js** for the city
 
 ---
 
@@ -75,10 +73,10 @@ Visit [http://localhost:3000](http://localhost:3000). Use **Sign up** / **Login*
 ## Core workflows
 
 1. **Sign up / login** — create an account with a display name for greetings (required before using the app).
-2. **Dashboard** — Today agenda + personalized greeting; unlock backgrounds in Settings as you level up.
-3. **Kanban → Pomodoro** — plan objectives, start Focus Mode, finish with a session summary.
-4. **Goals** — edit study targets or add personal daily/weekly goals (+1 progress).
-5. **Settings** — theme, backgrounds, Focus Mode, privacy links, replay feature tips (one-time tips reappear inline as you revisit each page).
+2. **Home** — tick off a task and watch it go up in your city.
+3. **Board and Calendar** — plan tasks and give them a time.
+4. **Focus** — pick a task and start the timer.
+5. **Settings** — theme, palettes, timer lengths, privacy.
 
 ---
 
@@ -97,9 +95,9 @@ App routes under `(app)` are gated by `RequireAuth` — unauthenticated visitors
 
 ## Project status
 
-- [x] Core study features (Kanban, Calendar, Flashcards, Pomodoro, Analytics, Goals, XP)
+- [x] Core study features (Board, Calendar, Focus, Progress, Goals, XP)
 - [x] Focus Mode + session summary
-- [x] Dedicated Rank/Progress page with the full level ladder
+- [x] A 3D city that grows from finished work (`docs/roadmap/city.md`)
 - [x] Required Supabase auth/sync with RLS
 - [x] Login page, dark/light theme, personal goals, unlockable backgrounds
 - [x] Terms, Privacy, security hardening (rate limits, sanitization, audit doc)

@@ -6,7 +6,6 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
-  Layers,
   Sparkles,
   Target,
   Timer,
@@ -32,7 +31,6 @@ import { StreakFlame } from "@/components/ui/streak-flame";
 import { TrendBadge } from "@/components/ui/trend-badge";
 import { useObjectives } from "@/hooks/use-objectives";
 import { usePomodoroSessions } from "@/hooks/use-pomodoro-sessions";
-import { useFlashcards } from "@/hooks/use-flashcards";
 import { useUserStats } from "@/hooks/use-user-stats";
 import { DURATION, EASE, STAGGER, enterVariants, staggerContainer } from "@/lib/motion";
 import { percentTrend, type Trend } from "@/lib/percent-trend";
@@ -333,10 +331,9 @@ export function AnalyticsOverview() {
 
   const { objectives, hydrated: objectivesHydrated } = useObjectives();
   const { sessions, hydrated: sessionsHydrated } = usePomodoroSessions();
-  const { sets, totalCards, hydrated: flashcardsHydrated } = useFlashcards();
   const { stats, hydrated: statsHydrated } = useUserStats();
 
-  const hydrated = objectivesHydrated && sessionsHydrated && flashcardsHydrated && statsHydrated;
+  const hydrated = objectivesHydrated && sessionsHydrated && statsHydrated;
 
   const rangeSessions = React.useMemo(
     () => workSessions(sessions).filter((s) => inRange(s.date, rangeDays)),
@@ -396,25 +393,6 @@ export function AnalyticsOverview() {
     [objectives, rangeDays]
   );
 
-  const cardStats = React.useMemo(() => {
-    let correct = 0;
-    let incorrect = 0;
-    let mastered = 0;
-    for (const set of sets) {
-      for (const card of set.cards) {
-        correct += card.correctCount;
-        incorrect += card.incorrectCount;
-        if (card.masteryPercent >= 80 && card.correctCount + card.incorrectCount >= 3) mastered++;
-      }
-    }
-    const attempts = correct + incorrect;
-    return {
-      accuracy: attempts > 0 ? Math.round((correct / attempts) * 100) : 0,
-      attempts,
-      mastered,
-    };
-  }, [sets]);
-
   if (!hydrated) return <LoadingState />;
 
   const rangeToolbar = (
@@ -450,7 +428,7 @@ export function AnalyticsOverview() {
         className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
       >
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">Analytics</h1>
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">Focus and tasks</h2>
         </div>
         {rangeToolbar}
       </motion.div>
@@ -479,14 +457,14 @@ export function AnalyticsOverview() {
           />
           <StatCard
             icon={CheckCircle2}
-            label="Objectives done"
+            label="Tasks done"
             value={String(objectivesDone)}
           />
           <StatCard
             icon={Target}
             label="Completion rate"
             value={`${completionRate}%`}
-            hint={`${objectivesDone} of ${objectivesTouched || 0} objectives`}
+            hint={`${objectivesDone} of ${objectivesTouched || 0} tasks`}
             iconClassName="text-danger"
           />
       </motion.div>
@@ -698,7 +676,7 @@ export function AnalyticsOverview() {
             </motion.div>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+          <div>
             <motion.div variants={item}>
               <ChartSection title="Focus by subject">
                 {subjects.length === 0 ? (
@@ -706,7 +684,7 @@ export function AnalyticsOverview() {
                     compact
                     icon={<BookOpen />}
                     title="No subject data yet"
-                    description="Run a timer on an objective that has a subject."
+                    description="Run a timer on a task that has a subject."
                     className="min-h-[160px] p-4"
                   />
                 ) : (
@@ -735,34 +713,6 @@ export function AnalyticsOverview() {
                 )}
               </ChartSection>
             </motion.div>
-            <motion.div variants={item}>
-              <ChartSection title="Flashcard performance" subtitle="All time">
-                <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4">
-                  {[
-                    { icon: Target, label: "Accuracy", value: `${cardStats.accuracy}%`, hint: `${cardStats.attempts} reviews`, tint: true },
-                    { icon: Sparkles, label: "Mastered", value: String(cardStats.mastered), hint: "80%+ with 3+ reviews" },
-                    { icon: Layers, label: "Cards", value: String(totalCards) },
-                    { icon: BookOpen, label: "Sets", value: String(sets.length) },
-                  ].map((entry) => (
-                    <div key={entry.label} className="py-1">
-                      <div className="flex items-center gap-2">
-                        <entry.icon
-                          className={cn(
-                            "h-4 w-4",
-                            entry.tint ? "text-danger" : "text-muted-foreground"
-                          )}
-                        />
-                        <p className="text-[14px] font-medium text-muted-foreground">{entry.label}</p>
-                      </div>
-                      <p className="mt-2 font-mono text-xl font-semibold tabular-nums text-foreground">{entry.value}</p>
-                      {entry.hint && (
-                        <p className="mt-0.5 text-[14px] text-muted-foreground">{entry.hint}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </ChartSection>
-            </motion.div>
           </div>
 
           <motion.div
@@ -783,7 +733,7 @@ export function AnalyticsOverview() {
                     { icon: <Timer className="h-4 w-4" />, label: "Intervals", value: stats.intervalsCompleted, suffix: "" },
                     {
                       icon: <CheckCircle2 className="h-4 w-4" />,
-                      label: "Objectives done",
+                      label: "Tasks done",
                       value: objectives.filter((o) => o.status === "done" || o.completedAt).length,
                       suffix: "",
                     },

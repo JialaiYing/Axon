@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Timer as TimerIcon } from "lucide-react";
-import { usePomodoroTimers } from "@/hooks/use-pomodoro-timers";
+import { sessionIdForRun, usePomodoroTimers } from "@/hooks/use-pomodoro-timers";
 import { useNotifications } from "@/hooks/use-notifications";
 import { usePomodoroSessions } from "@/hooks/use-pomodoro-sessions";
 import { useObjectives } from "@/hooks/use-objectives";
@@ -41,10 +41,12 @@ export function TimerNotificationsWatcher() {
       if (!claimed) continue;
       const minutes = Math.max(1, Math.round(claimed.durationSeconds / 60));
       const phase = claimed.phase ?? "work";
+      const sessionId = sessionIdForRun(claimed);
       if (phase === "work" && claimed.objectiveId) {
-        logStudyTime(claimed.objectiveId, minutes);
+        logStudyTime(claimed.objectiveId, minutes, sessionId);
       }
       logSession({
+        id: sessionId,
         durationMinutes: minutes,
         type: phase,
         completed: true,

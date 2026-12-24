@@ -165,8 +165,6 @@ If you see an error:
 
    - `profiles`
    - `objectives`
-   - `flashcard_folders`
-   - `flashcard_sets`
    - `pomodoro_sessions`
    - `pomodoro_timers`
    - `goals`
@@ -174,16 +172,17 @@ If you see an error:
    - `goals_meta`
    - `progress`
    - `notifications`
+   - `city_buildings`
 
 Empty tables are expected until someone signs in and syncs.
 
-### C5. Confirm the storage bucket
+### C5. Remove old flashcards (existing projects only)
 
-1. Left sidebar → **Storage**.
-2. You should see a bucket named **`flashcard-images`**.
-3. It should be **public** (so folder cover images can load in the app).
+Skip this for a new project. Flashcards were removed from Axon, so an older project still has their tables and pictures.
 
-If the bucket is missing, re-run the bottom section of `schema.sql`, or create a public bucket named exactly `flashcard-images` and re-run the storage policies from the schema file.
+1. Deploy the version of Axon without flashcards first. Older versions stop syncing once the tables are gone.
+2. Run [`supabase/remove-flashcards.sql`](../supabase/remove-flashcards.sql) in the SQL editor. **This permanently deletes every saved card.**
+3. Under **Storage**, delete the `flashcard-images` bucket.
 
 ---
 
@@ -403,7 +402,6 @@ Do this only when you have a live URL. Full checklist: [`deploy-checklist.md`](.
 | Sync stuck on **error** | RLS/table missing, or network | Confirm tables exist; check Console; click sync again while online |
 | Sign up says check email and you can’t log in | Confirm email is ON | Disable for local dev, or click the email link |
 | Google button fails / redirect error | Wrong redirect URI or Site URL | Match Part D1 + E2 exactly |
-| Folder images don’t upload when signed in | Bucket missing / policies | Confirm Storage bucket `flashcard-images` exists; re-run schema storage section |
 | Works on one computer, empty on another until sign-in | Expected | Data is local until you sign in; then sync fills the other device |
 
 ### How to read sync status in the app
@@ -426,16 +424,16 @@ Click that row to force **Sync now**. Settings also has a **Sync now** button wh
 3. Conflicts use **last-write-wins** based on each item’s `updatedAt`.
 4. After local edits, a **debounced push** (~1.2s) upserts to Supabase.
 5. About every **60 seconds** (while the tab is visible), Axon **pulls** so other devices’ changes show up.
-6. These stay **local-only** and never sync: calendar view mode, Pomodoro display mode, hidden objective IDs.
+6. These stay **local-only** and never sync: calendar view mode, the chosen city and light.
 
 Synced collections:
 
 - Objectives (Kanban + Calendar)
-- Flashcard folders & sets
 - Pomodoro sessions & timers
 - Goals, goal history, goals meta
 - Progress (XP bookkeeping)
 - Timer notification archive
+- City buildings
 
 ---
 

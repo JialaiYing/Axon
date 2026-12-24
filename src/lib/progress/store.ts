@@ -5,48 +5,11 @@ import type { Objective, PomodoroSession } from "@/types";
 import { computeCurrentStreak } from "./streak";
 import { DAILY_ACTIVITY_BONUS_XP, focusSessionXp, objectiveCompletionXp } from "./xp-rules";
 import { publishXpAward } from "./xp-events";
+import { DEFAULT_PROGRESS_STATE, normalizeProgressState, type ProgressState } from "./state";
+
+export { DEFAULT_PROGRESS_STATE, normalizeProgressState, type ProgressState };
 
 export const PROGRESS_STORAGE_KEY = "axon:progress:v1";
-
-/**
- * Internal bookkeeping for lifetime XP. Kept separate from the public
- * `UserStats` shape (types/index.ts) so award logic can track things like
- * "which objectives already paid out" without leaking storage details into
- * the type every consumer imports.
- */
-export interface ProgressState {
-  xp: number;
-  longestStreak: number;
-  intervalsCompleted: number;
-  /** Ids of objectives already credited, so recycling/restoring one (which
-   *  re-sets its "done" status) can never double-pay XP. */
-  awardedObjectiveIds: string[];
-  /** yyyy-mm-dd of the last day the daily activity bonus was paid. */
-  lastBonusDate?: string;
-}
-
-export const DEFAULT_PROGRESS_STATE: ProgressState = {
-  xp: 0,
-  longestStreak: 0,
-  intervalsCompleted: 0,
-  awardedObjectiveIds: [],
-  lastBonusDate: undefined,
-};
-
-export function normalizeProgressState(value: unknown): ProgressState {
-  if (!value || typeof value !== "object") return { ...DEFAULT_PROGRESS_STATE };
-  const v = value as Partial<ProgressState>;
-  return {
-    xp: typeof v.xp === "number" && Number.isFinite(v.xp) ? Math.max(0, v.xp) : 0,
-    longestStreak: typeof v.longestStreak === "number" && Number.isFinite(v.longestStreak) ? Math.max(0, v.longestStreak) : 0,
-    intervalsCompleted:
-      typeof v.intervalsCompleted === "number" && Number.isFinite(v.intervalsCompleted)
-        ? Math.max(0, v.intervalsCompleted)
-        : 0,
-    awardedObjectiveIds: asArray<string>(v.awardedObjectiveIds).filter((id) => typeof id === "string"),
-    lastBonusDate: typeof v.lastBonusDate === "string" ? v.lastBonusDate : undefined,
-  };
-}
 
 function readSessions(): PomodoroSession[] {
   return asArray<PomodoroSession>(readLocalStorage(POMODORO_SESSIONS_STORAGE_KEY, []));
@@ -68,7 +31,11 @@ function withDailyBonus(state: ProgressState): ProgressState {
 function write(updater: (prev: ProgressState) => ProgressState): ProgressState {
   return writeLocalStorage<ProgressState>(
     PROGRESS_STORAGE_KEY,
-    (prev) => updater(normalizeProgressState(prev)),
+    (prev) => {
+      const current = normalizeProgressState(prev);
+      const next = updater(current);
+      return next === current ? current : { ...next, updatedAt: new Date().toISOString() };
+    },
     DEFAULT_PROGRESS_STATE
   );
 }

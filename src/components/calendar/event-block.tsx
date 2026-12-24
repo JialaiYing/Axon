@@ -33,6 +33,7 @@ interface EventBlockProps {
   onResumeTimer: (timerId: string) => void;
   onReschedule: (objective: Objective, input: ScheduleInput) => void;
   onUnschedule: (objective: Objective) => void;
+  onMarkDone: (objective: Objective) => void;
   onViewEdit: (objective: Objective) => void;
   onResizeCommit: (objective: Objective, newDurationMinutes: number) => void;
 }
@@ -49,6 +50,7 @@ export function EventBlock({
   onResumeTimer,
   onReschedule,
   onUnschedule,
+  onMarkDone,
   onViewEdit,
   onResizeCommit,
 }: EventBlockProps) {
@@ -223,6 +225,7 @@ export function EventBlock({
             onResumeTimer={onResumeTimer}
             onReschedule={(input) => onReschedule(objective, input)}
             onUnschedule={() => onUnschedule(objective)}
+            onMarkDone={() => onMarkDone(objective)}
             onViewEdit={() => onViewEdit(objective)}
             onClose={() => setExpanded(false)}
           />

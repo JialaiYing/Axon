@@ -561,3 +561,42 @@
     background: radial-gradient(120% 100% at 50% 0%, transparent 55%, rgba(0, 0, 0, 0.08) 100%);
   }
 }
+/* City (src/components/city). Everything is mixed from theme variables, so it
+   follows every palette and light mode. */
+.city-scene {
+  --city-road: color-mix(in oklab, var(--color-border-strong) 55%, var(--color-background));
+  --city-line: color-mix(in oklab, var(--color-muted) 55%, var(--city-road));
+  --city-kerb: color-mix(in oklab, var(--color-muted) 40%, var(--color-card));
+  --city-grass: color-mix(in oklab, var(--color-success) 26%, var(--color-card));
+  --city-dirt: color-mix(in oklab, var(--color-warning) 18%, var(--color-card));
+  --city-tree: color-mix(in oklab, var(--color-success) 62%, var(--color-card));
+  --city-tree-light: color-mix(in oklab, var(--city-tree) 82%, white);
+  --city-trunk: color-mix(in oklab, var(--color-warning) 45%, black);
+  --city-shadow: rgba(0, 0, 0, 0.2);
+  --city-slab-left: color-mix(in oklab, var(--city-road) 80%, black);
+  --city-slab-right: color-mix(in oklab, var(--city-road) 62%, black);
+}
+
+.city-building {
+  --wall-left: color-mix(in oklab, var(--building) 78%, var(--color-card));
+  --wall-right: color-mix(in oklab, var(--wall-left) 74%, black);
+  --wall-top: color-mix(in oklab, var(--wall-left) 78%, white);
+  --roof: color-mix(in oklab, var(--wall-left) 62%, black);
+  --roof-dark: color-mix(in oklab, var(--wall-left) 46%, black);
+  --window-dark: color-mix(in oklab, var(--wall-left) 48%, black);
+  --window-lit: color-mix(in oklab, var(--color-warning) 45%, white);
+}
+
+/* Lights out after a few days away. */
+.city-scene[data-dark] {
+  filter: saturate(0.5) brightness(0.72);
+}
+.city-scene[data-dark] .city-building {
+  --window-lit: var(--window-dark);
+}
+
+/* Cream walls and clay roofs, so a new city feels lived in. */
+.city-building[data-source="starter"] {
+  --roof: color-mix(in oklab, #c0694a 88%, var(--color-card));
+  --roof-dark: color-mix(in oklab, var(--roof) 74%, black);
+}

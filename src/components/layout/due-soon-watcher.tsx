@@ -55,7 +55,7 @@ export function DueSoonWatcher() {
       message:
         due.length === 1
           ? `"${due[0]!.title}" is due today or overdue.`
-          : `${due.length} objectives are due today or overdue.`,
+          : `${due.length} tasks are due today or overdue.`,
     });
     try {
       window.localStorage.setItem(FIRED_KEY, key);
