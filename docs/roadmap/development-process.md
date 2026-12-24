@@ -1,5 +1,7 @@
 # Development process — how to work through this roadmap
 
+> **Partly out of date since 2026-12-24.** Flashcards were removed, goals moved to Home, and rank and analytics became Progress. Kept as history; see `current-state.md` for the app today.
+
 This is written for whoever (whichever chat/session) picks this work up next, including a future instance of an AI assistant with no memory of this conversation. Read `current-state.md` and `product-requirements.md` first; this file is the "how," not the "what."
 
 ## Milestone order

@@ -62,7 +62,7 @@ export function KanbanToolbar({
 
       <Button size="sm" onClick={onAdd} className="shadow-none">
         <Plus className="h-3.5 w-3.5" />
-        New objective
+        New task
       </Button>
     </div>
   );

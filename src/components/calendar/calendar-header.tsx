@@ -58,7 +58,7 @@ export function CalendarHeader({
             onClick={() => downloadObjectivesIcs(scheduledObjectives)}
             title={
               exportableCount === 0
-                ? "Schedule at least one objective to export"
+                ? "Schedule at least one task to export"
                 : `Export ${exportableCount} scheduled event${exportableCount === 1 ? "" : "s"}`
             }
             className="h-8 text-[13px] text-muted-foreground"

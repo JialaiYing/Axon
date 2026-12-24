@@ -77,22 +77,6 @@ create table if not exists public.objectives (
   primary key (user_id, id)
 );
 
-create table if not exists public.flashcard_folders (
-  id text not null,
-  user_id uuid not null references auth.users (id) on delete cascade,
-  payload jsonb not null,
-  updated_at timestamptz not null default timezone('utc', now()),
-  primary key (user_id, id)
-);
-
-create table if not exists public.flashcard_sets (
-  id text not null,
-  user_id uuid not null references auth.users (id) on delete cascade,
-  payload jsonb not null,
-  updated_at timestamptz not null default timezone('utc', now()),
-  primary key (user_id, id)
-);
-
 create table if not exists public.pomodoro_sessions (
   id text not null,
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -150,8 +134,6 @@ declare
 begin
   foreach t in array array[
     'objectives',
-    'flashcard_folders',
-    'flashcard_sets',
     'pomodoro_sessions',
     'pomodoro_timers',
     'goals',
@@ -200,8 +182,6 @@ declare
 begin
   foreach t in array array[
     'objectives',
-    'flashcard_folders',
-    'flashcard_sets',
     'pomodoro_sessions',
     'pomodoro_timers',
     'goals',
@@ -253,33 +233,3 @@ create policy goals_meta_select_own on public.goals_meta for select using (auth.
 create policy goals_meta_insert_own on public.goals_meta for insert with check (auth.uid() = user_id);
 create policy goals_meta_update_own on public.goals_meta for update using (auth.uid() = user_id);
 create policy goals_meta_delete_own on public.goals_meta for delete using (auth.uid() = user_id);
-
--- ---------------------------------------------------------------------------
--- Storage bucket for flashcard folder images
--- ---------------------------------------------------------------------------
-insert into storage.buckets (id, name, public)
-values ('flashcard-images', 'flashcard-images', true)
-on conflict (id) do nothing;
-
-drop policy if exists "flashcard_images_select" on storage.objects;
-drop policy if exists "flashcard_images_insert" on storage.objects;
-drop policy if exists "flashcard_images_update" on storage.objects;
-drop policy if exists "flashcard_images_delete" on storage.objects;
-
-create policy "flashcard_images_select" on storage.objects
-  for select using (bucket_id = 'flashcard-images');
-
-create policy "flashcard_images_insert" on storage.objects
-  for insert with check (
-    bucket_id = 'flashcard-images' and auth.uid()::text = (storage.foldername(name))[1]
-  );
-
-create policy "flashcard_images_update" on storage.objects
-  for update using (
-    bucket_id = 'flashcard-images' and auth.uid()::text = (storage.foldername(name))[1]
-  );
-
-create policy "flashcard_images_delete" on storage.objects
-  for delete using (
-    bucket_id = 'flashcard-images' and auth.uid()::text = (storage.foldername(name))[1]
-  );

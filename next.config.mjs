@@ -49,6 +49,14 @@ const nextConfig = {
   devIndicators: {
     position: "bottom-right",
   },
+  // Pages that were merged or removed. Temporary, so browsers don't remember them for good.
+  async redirects() {
+    return [
+      { source: "/goals", destination: "/dashboard", permanent: false },
+      { source: "/rank", destination: "/analytics", permanent: false },
+      { source: "/flashcards", destination: "/dashboard", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

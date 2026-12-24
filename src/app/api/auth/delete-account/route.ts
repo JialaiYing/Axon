@@ -5,14 +5,15 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
-const FLASHCARD_BUCKET = "flashcard-images";
+/** Left from a removed feature. Drop this purge once the bucket itself is deleted. */
+const OLD_IMAGE_BUCKET = "flashcard-images";
 
 /**
- * Lists and removes every object under `{userId}/` in the flashcard-images
+ * Lists and removes every object under `{userId}/` in the old image
  * bucket. Best-effort: failures are logged but do not block account deletion
  * (DB rows still cascade with the auth user).
  */
-async function purgeUserFlashcardImages(
+async function purgeOldUploads(
   admin: NonNullable<ReturnType<typeof getSupabaseAdmin>>,
   userId: string
 ) {
@@ -21,7 +22,7 @@ async function purgeUserFlashcardImages(
   const pageSize = 100;
 
   for (;;) {
-    const { data, error } = await admin.storage.from(FLASHCARD_BUCKET).list(userId, {
+    const { data, error } = await admin.storage.from(OLD_IMAGE_BUCKET).list(userId, {
       limit: pageSize,
       offset,
     });
@@ -42,7 +43,7 @@ async function purgeUserFlashcardImages(
   const chunkSize = 100;
   for (let i = 0; i < paths.length; i += chunkSize) {
     const chunk = paths.slice(i, i + chunkSize);
-    const { error } = await admin.storage.from(FLASHCARD_BUCKET).remove(chunk);
+    const { error } = await admin.storage.from(OLD_IMAGE_BUCKET).remove(chunk);
     if (error) {
       console.error("delete-account storage remove failed", error.message);
     }
@@ -51,8 +52,8 @@ async function purgeUserFlashcardImages(
 
 /**
  * Permanently deletes the authenticated user's Supabase account.
- * Cascades cloud study rows via FK ON DELETE CASCADE and purges flashcard
- * Storage objects. Requires SUPABASE_SERVICE_ROLE_KEY.
+ * Cascades cloud study rows via FK ON DELETE CASCADE and purges old
+ * uploaded images. Requires SUPABASE_SERVICE_ROLE_KEY.
  */
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request);
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
   const userId = userData.user.id;
 
   // Purge storage first — auth delete cascades DB rows but not Storage objects.
-  await purgeUserFlashcardImages(admin, userId);
+  await purgeOldUploads(admin, userId);
 
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId, false);
   if (deleteError) {

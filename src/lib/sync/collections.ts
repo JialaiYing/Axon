@@ -30,8 +30,6 @@ export interface SyncCollection {
 
 export const SYNC_COLLECTIONS: SyncCollection[] = [
   { key: "axon:kanban:objectives", table: "objectives", kind: "array", fallback: [] },
-  { key: "axon:flashcards:folders", table: "flashcard_folders", kind: "array", fallback: [] },
-  { key: "axon:flashcards:sets", table: "flashcard_sets", kind: "array", fallback: [] },
   { key: "axon:pomodoro:sessions", table: "pomodoro_sessions", kind: "array", fallback: [] },
   { key: "axon:pomodoro:timers", table: "pomodoro_timers", kind: "array", fallback: [] },
   { key: "axon:goals", table: "goals", kind: "array", fallback: [] },

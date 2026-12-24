@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Layers, LayoutGrid, Timer } from "lucide-react";
+import { Building2, Calendar, LayoutGrid, Timer } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { HorizontalStepper } from "@/components/ui/stepper";
 import {
@@ -9,7 +9,7 @@ import {
   LandingSection,
 } from "@/components/landing/landing-primitives";
 
-/** Capture → Schedule → Focus → Review */
+/** Capture → Schedule → Focus → City */
 const STEPS = [
   {
     id: "capture",
@@ -33,11 +33,11 @@ const STEPS = [
     icon: <Timer className="h-5 w-5" aria-hidden />,
   },
   {
-    id: "review",
-    title: "Review what's due",
+    id: "city",
+    title: "Watch your city grow",
     description:
-      "Study the flashcards you need to see today.",
-    icon: <Layers className="h-5 w-5" aria-hidden />,
+      "Everything you finish adds a building.",
+    icon: <Building2 className="h-5 w-5" aria-hidden />,
   },
 ];
 

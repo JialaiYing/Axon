@@ -6,7 +6,6 @@ import { computeCurrentStreak } from "@/lib/progress/streak";
 import type { Objective, PomodoroSession } from "@/types";
 import {
   EVENT_FLOORS,
-  FLASHCARD_FLOORS,
   LANDMARK_FLOORS,
   TASK_FLOORS,
   earnsLandmark,
@@ -168,14 +167,4 @@ export function objectiveRewarded(id: string, rowIds: ReadonlySet<string>): bool
 export function awardObjective(objective: FinishedObjective & Pick<Objective, "subject">): void {
   if (objectiveRewarded(objective.id, new Set(readCityRows().map((row) => row.id)))) return;
   awardBuilding({ ...objectiveBuilding(objective), subject: objective.subject });
-}
-
-/** Once a day, however many sessions or tests are finished. */
-export function awardFlashcards(subject?: string): void {
-  awardBuilding({
-    id: `flashcards:${localDateKey()}`,
-    source: "flashcards",
-    subject,
-    floors: FLASHCARD_FLOORS,
-  });
 }

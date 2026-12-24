@@ -89,69 +89,6 @@ export interface Objective {
   recurrenceSpawnedAt?: string;
 }
 
-export interface FlashcardFolder {
-  id: string;
-  title: string;
-  /** Optional user-uploaded thumbnail shown on the folder mark. */
-  imageDataUrl?: string;
-  /**
-   * Legacy accent field kept for storage/sync shape.
-   * UI no longer exposes per-folder colors; always normalized to a shared default.
-   */
-  color: string;
-  createdAt: string;
-  /** Bumped whenever the folder is opened. */
-  lastOpenedAt?: string;
-  /**
-   * Whether this folder appears as a column in the dome gallery.
-   * Defaults to true when missing (single source of truth: omit = visible).
-   */
-  showInDome?: boolean;
-  /** Whether this folder is pinned to the top of the library grid. */
-  pinned?: boolean;
-  /** Set when the folder is sent to the recycle bin. Drives the 30-day auto-delete. */
-  recycledAt?: string;
-}
-
-export interface FlashcardSet {
-  id: string;
-  title: string;
-  description?: string;
-  subject: string;
-  /** Folder this set lives in; undefined = unfiled. */
-  folderId?: string;
-  createdAt: string;
-  updatedAt: string;
-  /** Bumped whenever the set is opened — drives Home Recent. */
-  lastOpenedAt?: string;
-  /** Whether this set is pinned to the top of the library grid. */
-  pinned?: boolean;
-  /** Set the moment a full study pass or test run is finished. */
-  completedAt?: string;
-  /** Most recent Test-mode result, shown as a score badge next to completed sets. */
-  lastTestResult?: {
-    correct: number;
-    total: number;
-    completedAt: string;
-  };
-  /** Set when the set is sent to the recycle bin. Drives the 30-day auto-delete. */
-  recycledAt?: string;
-  cards: Flashcard[];
-}
-
-export interface Flashcard {
-  id: string;
-  front: string;
-  back: string;
-  correctCount: number;
-  incorrectCount: number;
-  masteryPercent: number;
-  /** Leitner box 1–5. New cards start in box 1. */
-  box: number;
-  /** ISO timestamp — card is due when dueAt <= now. */
-  dueAt: string;
-}
-
 export interface PomodoroSession {
   id: string;
   date: string;

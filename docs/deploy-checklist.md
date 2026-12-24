@@ -26,7 +26,7 @@ Run through this before pointing a public URL at Axon. Skipping any of these bre
 - [ ] Create an objective → appears after refresh / second device pull
 - [ ] Delete an objective on device A → gone on device B after sync/pull
 - [ ] Sign out → local study data cleared; guest session starts empty
-- [ ] Settings → Delete account (only if service role key is set) — confirm flashcard images are gone from Storage
+- [ ] Settings → Delete account (only if service role key is set)
 - [ ] `/sitemap.xml` and OG tags use the production host, not localhost
 - [ ] `/login` stays dark even if the dashboard theme is light
 - [ ] Cron keep-alive: Vercel → Cron Jobs shows `/api/cron/keep-alive` at `0 0 * * *` and `0 12 * * *`. Run Now returns `{ ok: true, queries: 6 }` once the project is restored, and Supabase → Logs → API shows those REST reads

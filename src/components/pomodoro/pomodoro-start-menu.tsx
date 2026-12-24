@@ -41,7 +41,7 @@ export function PomodoroStartMenu({
   onStart,
 }: PomodoroStartMenuProps) {
   return (
-    <div className="flex min-h-[220px] flex-1 flex-col justify-end sm:min-h-[260px]">
+    <div className="flex flex-col">
       <Tabs
         value={source}
         onValueChange={(v) => onSourceChange(v as TimerSource)}
@@ -52,7 +52,7 @@ export function PomodoroStartMenu({
             value="objective"
             className="inline-flex h-10 flex-1 items-center justify-center rounded-none border-b-2 border-transparent px-2 text-center text-[14px] font-medium text-muted-foreground shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
           >
-            Objective
+            Task
           </TabsTrigger>
           <TabsTrigger
             value="personal"

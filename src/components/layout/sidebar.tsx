@@ -12,7 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import { AxonLogo } from "@/components/brand/axon-logo";
-import { NAV_PRIMARY, NAV_PROGRESS } from "@/constants/navigation";
+import { NAV_PRIMARY } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -49,7 +49,7 @@ export function Sidebar({ open, onOpenChange }: SidebarProps) {
     >
       <Link
         href="/dashboard"
-        aria-label="Axon dashboard"
+        aria-label="Axon home"
         className={cn(
           "flex h-12 shrink-0 items-center",
           open ? "px-3" : "justify-center px-0"
@@ -84,50 +84,6 @@ export function Sidebar({ open, onOpenChange }: SidebarProps) {
             </Link>
           );
         })}
-
-        {/* Flat Progress section — Linear-style label + peers, no accordion */}
-        {open ? (
-          <div className="mt-4">
-            <p className="mb-1 px-2 text-[11px] font-medium text-muted-foreground/80">
-              {NAV_PROGRESS.label}
-            </p>
-            <div className="flex flex-col gap-0.5">
-              {NAV_PROGRESS.children.map((child) => {
-                const isActive = pathname === child.href;
-                const Icon = child.icon;
-                return (
-                  <Link
-                    key={child.href}
-                    href={child.href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={navItemClass(isActive, true)}
-                  >
-                    <Icon className={navIconClass(isActive)} />
-                    <span className="truncate">{child.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          <div className="mt-3 flex flex-col gap-0.5">
-            {NAV_PROGRESS.children.map((child) => {
-              const isActive = pathname === child.href;
-              const Icon = child.icon;
-              return (
-                <Link
-                  key={child.href}
-                  href={child.href}
-                  title={child.label}
-                  aria-current={isActive ? "page" : undefined}
-                  className={navItemClass(isActive, false)}
-                >
-                  <Icon className={navIconClass(isActive)} />
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </nav>
 
       <div className="shrink-0 px-2 pb-2 pt-1">

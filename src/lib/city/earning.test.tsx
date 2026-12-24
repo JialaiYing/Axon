@@ -2,17 +2,16 @@ import * as React from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventDetailPopover } from "@/components/calendar/event-detail-popover";
-import { StudyView } from "@/components/flashcards/study-view";
 import { useCity } from "@/hooks/use-city";
 import { useObjectives } from "@/hooks/use-objectives";
 import { usePomodoroSessions } from "@/hooks/use-pomodoro-sessions";
 import { getScheduledEvent } from "@/lib/calendar-utils";
 import { syncAll } from "@/lib/sync/engine";
 import { FakeServer, resetDevices, store, stored, switchDevice } from "@/test/devices";
-import type { Flashcard, FlashcardSet, Objective } from "@/types";
+import type { Objective } from "@/types";
 import { cityAt } from "./city-at";
 import { importPastWork } from "./import-past-work";
-import { awardFlashcards, readCityRows, subscribeCityAwards } from "./store";
+import { awardObjective, readCityRows, subscribeCityAwards } from "./store";
 
 const KEY = "axon:city:buildings";
 const ids = () => readCityRows().map((row) => row.id);
@@ -49,6 +48,9 @@ function addTask(app: App, patch = {}): string {
   });
   return id;
 }
+
+const finishTask = (subject = "Math") =>
+  awardObjective({ id: "shared", priority: "low", subject });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -118,12 +120,21 @@ describe("earning", () => {
     expect(ids()).toEqual([`event:${id}`]);
   });
 
-  it("flashcards build once a day", () => {
-    awardFlashcards("Biology");
-    awardFlashcards("Math");
-    setDay(6);
-    awardFlashcards();
-    expect(ids()).toEqual(["flashcards:2026-01-05", "flashcards:2026-01-06"]);
+  it("old flashcard buildings still stand", () => {
+    const earnedAt = new Date(2026, 0, 4, 12).toISOString();
+    store(KEY, [
+      {
+        id: "flashcards:2026-01-04",
+        source: "flashcards",
+        subject: "Biology",
+        floors: 3,
+        streakBonus: 0,
+        earnedAt,
+        localDay: "2026-01-04",
+        updatedAt: earnedAt,
+      },
+    ]);
+    expect(openApp().current.city.city.standing).toHaveLength(5);
   });
 
   it("streaks add floors, and a landmark on day 7", () => {
@@ -161,37 +172,6 @@ describe("earning", () => {
 });
 
 describe("screens", () => {
-  const card = (id: string) => ({ id, front: `${id} front`, back: `${id} back` }) as Flashcard;
-  const study = (cards: Flashcard[], onDone: () => void) => (
-    <StudyView
-      set={{ id: "set", title: "Set", subject: "Biology", cards } as FlashcardSet}
-      reviewMode
-      onReview={() => {}}
-      onBack={() => {}}
-      onCompletePass={onDone}
-    />
-  );
-  const gradeCard = () => {
-    fireEvent.keyDown(window, { key: " " });
-    fireEvent.keyDown(window, { key: "1" });
-  };
-
-  it("a study session finishes when the last card is graded", () => {
-    const onDone = vi.fn();
-    render(study([card("a"), card("b")], onDone));
-    gradeCard();
-    expect(onDone).not.toHaveBeenCalled();
-    gradeCard();
-    expect(onDone).toHaveBeenCalledTimes(1);
-  });
-
-  it("deleting every card doesn't count as studying", () => {
-    const onDone = vi.fn();
-    const { rerender } = render(study([card("a")], onDone));
-    rerender(study([], onDone));
-    expect(onDone).not.toHaveBeenCalled();
-  });
-
   it.each([["todo", 1], ["done", 0]])("a %s event shows Mark done %i times", (status, count) => {
     const onMarkDone = vi.fn();
     const noop = () => {};
@@ -241,10 +221,10 @@ describe("two devices", () => {
   it("keeps the first copy when both earn the same thing offline", async () => {
     const server = new FakeServer();
     switchDevice("laptop");
-    awardFlashcards("Biology");
+    finishTask("Biology");
     switchDevice("phone");
     vi.advanceTimersByTime(60_000);
-    awardFlashcards("Math");
+    finishTask("Math");
 
     switchDevice("laptop");
     await sync(server);
@@ -256,7 +236,7 @@ describe("two devices", () => {
 
   it("sends rows again if the server lost them, and nothing otherwise", async () => {
     const server = new FakeServer();
-    awardFlashcards();
+    finishTask();
     await sync(server);
     server.upserts = [];
     await sync(server);
@@ -312,9 +292,9 @@ describe("work from before the city", () => {
 
   it("still arrives if something was earned before the first sync", () => {
     pastWork();
-    awardFlashcards();
+    finishTask();
     importPastWork();
-    expect(ids().sort()).toEqual([...imported, "flashcards:2026-01-05"].sort());
+    expect(ids().sort()).toEqual([...imported, "task:shared"].sort());
   });
 
   it("isn't doubled when two devices import it", async () => {

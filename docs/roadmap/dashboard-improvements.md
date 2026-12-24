@@ -1,5 +1,7 @@
 # Dashboard improvements — implementation brief
 
+> **Replaced on 2026-12-24.** Home took the place of this dashboard, and flashcards were removed. Kept as history; see `current-state.md` for the app today.
+
 **Status:** Shipped (items 1–7)  
 **Context:** M1 trim and M2 (Leitner Flashcards, subject colors, unlockable palettes, fixed goals) are done. Dashboard is still mostly pre-M2 in what it *surfaces*.  
 **Out of scope:** Landing/trust (M3), deploy/export/full a11y·reliability (M4), calendar sync / streaming audio (M5). Do **not** restore Up next, Focus this week chart, Personal goals / Recent trio, inline goal bars, or a theme gallery on the home viewport.

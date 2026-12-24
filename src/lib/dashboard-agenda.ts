@@ -1,6 +1,6 @@
 import { isToday } from "@/lib/goals-utils";
-import { getScheduledEvent, isSameDay, type ScheduledEvent } from "@/lib/calendar-utils";
-import { isOverdue, isScheduleOverdue } from "@/lib/kanban-utils";
+import { formatTimeLabel, getScheduledEvent, isSameDay, type ScheduledEvent } from "@/lib/calendar-utils";
+import { formatDueDate, isOverdue, isScheduleOverdue } from "@/lib/kanban-utils";
 import type { Objective } from "@/types";
 
 const PRIORITY_ORDER: Record<Objective["priority"], number> = {
@@ -151,4 +151,46 @@ export function buildTodayAgenda(
     },
     openTodayCount: overdueAll.length + dueTodayAll.length,
   };
+}
+
+export interface TodayTask {
+  objective: Objective;
+  /** Why it's on the list: a time, a due date, or nothing. */
+  when?: string;
+  late?: boolean;
+}
+
+/** The Home list: what's late, then what has a time, what's due, and what's started. */
+export function todayTasks(
+  objectives: Objective[],
+  now: Date = new Date()
+): { open: TodayTask[]; done: Objective[]; more: number } {
+  const agenda = buildTodayAgenda(objectives, now);
+  const timed = [...agenda.focusBlocks, ...agenda.calendarEvents]
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+    .map(({ objective, start, durationMinutes }) => ({
+      objective,
+      when: `${formatTimeLabel(start.getHours() * 60 + start.getMinutes())}, ${durationMinutes} min`,
+    }));
+  const all: TodayTask[] = [
+    ...agenda.overdue.map((objective) => ({
+      objective,
+      when: isScheduleOverdue(objective)
+        ? `Missed ${formatDueDate(objective.scheduledStart)}`
+        : `Due ${formatDueDate(objective.dueDate)}`,
+      late: true,
+    })),
+    ...timed,
+    ...agenda.dueToday.map((objective) => ({ objective, when: "Due today" })),
+    ...agenda.inProgress.map((objective) => ({ objective, when: "In progress" })),
+    ...agenda.onBoard.map((objective) => ({ objective })),
+  ];
+  // Something can be both due today and scheduled today. Its time says more.
+  const seen = new Set<string>();
+  const open = all.filter(({ objective }) => !seen.has(objective.id) && seen.add(objective.id));
+  const done = objectives
+    .filter((o) => o.status === "done" && isToday(o.completedAt, now))
+    .sort((a, b) => (a.completedAt! < b.completedAt! ? 1 : -1))
+    .slice(0, 5);
+  return { open, done, more: Object.values(agenda.more).reduce((sum, n) => sum + n, 0) };
 }

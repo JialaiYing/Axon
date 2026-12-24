@@ -1,5 +1,7 @@
 # My honest take
 
+> **Partly out of date since 2026-12-24.** Flashcards were removed, goals moved to Home, and rank and analytics became Progress. Kept as history; see `current-state.md` for the app today.
+
 You asked for this to be direct and told me disagreement is fine. So: here's what I actually think, including where I think your own instincts and my own earlier draft are wrong.
 
 ## The big one: you're about to do a fourth "one more pass" instead of shipping

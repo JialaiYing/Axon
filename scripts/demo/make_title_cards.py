@@ -100,7 +100,7 @@ def make_outro():
     ttw = tbbox[2] - tbbox[0]
     draw.text((W / 2 - ttw / 2, H / 2 + th / 2 + 18), tagline, font=tf, fill=FG)
 
-    features = "Kanban  ·  Calendar  ·  Pomodoro  ·  Flashcards  ·  Analytics  ·  Goals"
+    features = "City  ·  Board  ·  Calendar  ·  Focus  ·  Progress"
     ff = font("segoeuisl.ttf" if os.path.exists(os.path.join(FONT_DIR, "segoeuisl.ttf")) else "segoeui.ttf", 26)
     fbbox = draw.textbbox((0, 0), features, font=ff)
     ftw = fbbox[2] - fbbox[0]

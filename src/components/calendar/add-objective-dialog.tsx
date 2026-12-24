@@ -233,7 +233,7 @@ export function AddObjectiveDialog({
         <Tabs value={tab} onValueChange={(v) => setTab(v as "existing" | "new")}>
           <TabsList className="mb-3 w-full">
             <TabsTrigger value="existing" className="flex-1 cursor-pointer">
-              Existing objective
+              Existing task
             </TabsTrigger>
             <TabsTrigger value="new" className="flex-1 cursor-pointer">
               New event
@@ -247,7 +247,7 @@ export function AddObjectiveDialog({
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search objectives..."
+                  placeholder="Search tasks..."
                   className="pl-8"
                 />
               </div>
@@ -299,7 +299,7 @@ export function AddObjectiveDialog({
               <ul className="flex max-h-[min(50vh,360px)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1">
                 {objectives.length === 0 && (
                   <li className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                    No objectives yet.
+                    No tasks yet.
                   </li>
                 )}
                 {objectives.length > 0 && filtered.length === 0 && (

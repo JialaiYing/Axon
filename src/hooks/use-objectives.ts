@@ -144,7 +144,7 @@ function normalizeObjective(value: Objective): Objective | null {
 
   return {
     ...value,
-    title: typeof value.title === "string" && value.title.trim() ? value.title : "Untitled objective",
+    title: typeof value.title === "string" && value.title.trim() ? value.title : "Untitled task",
     description: typeof value.description === "string" ? value.description : undefined,
     subject: typeof value.subject === "string" && value.subject.trim() ? value.subject : "General",
     priority,

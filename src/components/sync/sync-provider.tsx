@@ -9,6 +9,7 @@ import { SYNC_KEY_SET } from "@/lib/sync/collections";
 import { pullAll, pushAll, syncAll, type SyncStatus } from "@/lib/sync/engine";
 import {
   clearLocalSyncedData,
+  removeRetiredData,
   hasLocalSyncedData,
   readLastUserId,
   writeLastUserId,
@@ -131,6 +132,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     },
     [user, run]
   );
+
+  React.useEffect(removeRetiredData, []);
 
   // Initial + auth-change sync
   React.useEffect(() => {

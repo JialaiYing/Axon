@@ -54,7 +54,7 @@ export function KanbanColumn({
         </div>
         <button
           type="button"
-          aria-label={`Add objective to ${column.title}`}
+          aria-label={`Add task to ${column.title}`}
           onClick={() => onAdd(column.id)}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-wash hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-strong"
         >
@@ -80,7 +80,7 @@ export function KanbanColumn({
             className="flex h-full min-h-0 w-full flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md text-[14px] text-muted-foreground transition-colors duration-150 hover:bg-wash hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-strong"
           >
             <Plus className="h-4 w-4" />
-            Add objective
+            Add task
           </button>
         ) : (
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>

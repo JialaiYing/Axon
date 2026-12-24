@@ -1,258 +1,123 @@
-"use client";
-
-import { AlertTriangle, ListTodo, Plus, Sparkles, Timer, Trophy } from "lucide-react";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import Image from "next/image";
+import { Check, Play, Timer, Trophy } from "lucide-react";
+import { landingPreviewHaloStyle, ProductChrome } from "@/components/landing/landing-primitives";
 import { StreakFlame } from "@/components/ui/streak-flame";
-import {
-  landingPreviewHaloStyle,
-  ProductChrome,
-} from "@/components/landing/landing-primitives";
 import { colorForSubject } from "@/lib/subject-colors";
 import { cn } from "@/lib/utils";
 
-/**
- * Hero product shot — mirrors the live Dashboard composition:
- * greeting → Today agenda → stats (streak / focus / open today) → Rank + daily n/3.
- */
+/** The Home page as it looks after a few months. The picture is a real city from the app. */
 
-const DEMO_STREAK = 12;
+const CHIP = "flex items-center gap-1.5 rounded-md bg-black/55 px-2 py-1 backdrop-blur-md";
 
-const AGENDA = {
-  overdue: [
-    { title: "Org chem problem set", meta: "Due Jul 19", subject: "Chemistry" },
-    { title: "Lab report draft", meta: "Due Jul 18", subject: "Biology" },
-  ],
-  dueToday: [
-    { title: "Read ch. 6 thermodynamics", meta: "Due today", subject: "Physics" },
-  ],
-  focus: [
-    { title: "Calc II problem set", meta: "9:30 · 30m", subject: "Math" },
-    { title: "Anki deck: neurons", meta: "11:00 · 25m", subject: "Biology" },
-    { title: "Essay outline", meta: "14:00 · 45m", subject: "History" },
-  ],
-} as const;
+const TASKS = [
+  { title: "Org chem problem set", when: "Due today", subject: "Chemistry", floors: 4 },
+  { title: "Essay outline", when: "3 PM, 45 min", subject: "History", floors: 2 },
+  { title: "Read chapter 6", when: "In progress", subject: "Physics", floors: 3 },
+];
 
-function AgendaTile({
-  title,
-  meta,
-  subject,
-  tone,
-}: {
-  title: string;
-  meta: string;
-  subject: string;
-  tone?: "danger";
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-w-[9rem] max-w-full flex-[1_1_9rem] items-start gap-2 rounded-md border border-border/50 px-2 py-1.5 sm:min-w-[10rem] sm:flex-[1_1_10rem]",
-        tone === "danger" && "bg-danger-muted/10"
-      )}
-    >
-      <span
-        aria-hidden
-        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground"
-        style={
-          tone === "danger"
-            ? { backgroundColor: "var(--color-danger)" }
-            : { backgroundColor: colorForSubject(subject) }
-        }
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[12px] font-medium text-foreground sm:text-[13px]">
-          {title}
-        </p>
-        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{meta}</p>
-      </div>
-    </div>
-  );
-}
+const GOALS = [
+  { title: "Tasks today", done: 2, of: 3 },
+  { title: "Tasks this week", done: 9, of: 15 },
+];
 
 function PreviewBody() {
   return (
-    <div className="flex flex-col gap-5 bg-background p-3 sm:gap-6 sm:p-5">
-      {/* Greeting + CTAs — matches dashboard-overview header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="bg-background p-2.5 sm:p-4">
+      <div className="relative overflow-hidden rounded-md bg-[#0a0d1a] text-white">
+        <Image
+          src="/landing/city.webp"
+          alt="A city of towers at night, seen from above"
+          width={1680}
+          height={802}
+          priority
+          sizes="(min-width: 1152px) 1100px, 100vw"
+          className="h-56 w-full object-cover sm:h-auto"
+        />
+        <div className="absolute inset-0 flex flex-col justify-between p-2.5 text-[11px] font-medium sm:p-4 sm:text-[13px]">
+          <div className="flex items-start justify-between gap-2">
+            <span className={cn(CHIP, "font-semibold")}>Good evening, Alex</span>
+            <div className="flex gap-1.5">
+              <span className={CHIP}>
+                <StreakFlame days={12} size="sm" animated={false} />
+                12 days
+              </span>
+              <span className={cn(CHIP, "hidden sm:flex")}>
+                <Timer className="h-3.5 w-3.5 text-white/70" aria-hidden />
+                96 min today
+              </span>
+              <span className={cn(CHIP, "hidden sm:flex")}>
+                <Trophy className="h-3.5 w-3.5 text-warning" aria-hidden />
+                Scholar II
+              </span>
+            </div>
+          </div>
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-white px-3 py-1.5 font-semibold text-[#10131f]">
+            <Play className="h-3 w-3 fill-current" aria-hidden />
+            Start focus
+          </span>
+        </div>
+      </div>
+
+      <div className="grid gap-5 px-1 pb-1 pt-4 sm:grid-cols-[1.6fr_1fr] sm:gap-8">
         <div>
-          <p className="text-[12px] font-medium text-muted sm:text-[13px]">
-            Tuesday, July 21
-          </p>
-          <p className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Good morning, Alex
-          </p>
-        </div>
-        <div className="hidden items-center gap-3 sm:flex">
-          <span className="inline-flex items-center gap-1 text-[13px] font-medium text-foreground">
-            <Plus className="h-3.5 w-3.5" aria-hidden /> New objective
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-[12px] font-medium text-accent-foreground">
-            <Timer className="h-3.5 w-3.5" aria-hidden /> Start focus
-          </span>
-        </div>
-      </div>
-
-      {/* Today agenda — matches TodayAgendaPanel */}
-      <section className="rounded-md border border-border/50 p-3.5 sm:p-4">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[12px] font-medium text-muted sm:text-[13px]">Today</p>
-            <p className="mt-0.5 text-lg font-medium tracking-tight text-foreground sm:text-xl">
-              Your agenda
-            </p>
-          </div>
-          <span className="mt-1 shrink-0 text-[12px] font-medium text-muted-foreground sm:text-[13px]">
-            5 cards due
-          </span>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <div className="mb-1.5 flex items-center gap-1.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-danger" aria-hidden />
-              <p className="text-[12px] font-medium text-danger">Overdue</p>
-              <span className="font-mono text-[12px] tabular-nums text-danger">
-                · {AGENDA.overdue.length}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {AGENDA.overdue.map((row) => (
-                <AgendaTile key={row.title} {...row} tone="danger" />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-1.5 flex items-center gap-1.5">
-              <ListTodo className="h-3.5 w-3.5 text-muted" aria-hidden />
-              <p className="text-[12px] font-medium text-muted">Due today</p>
-              <span className="font-mono text-[12px] tabular-nums text-muted">
-                · {AGENDA.dueToday.length}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {AGENDA.dueToday.map((row) => (
-                <AgendaTile key={row.title} {...row} />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-1.5 flex items-center gap-1.5">
-              <Timer className="h-3.5 w-3.5 text-muted" aria-hidden />
-              <p className="text-[12px] font-medium text-muted">Scheduled focus</p>
-              <span className="font-mono text-[12px] tabular-nums text-muted">
-                · {AGENDA.focus.length}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {AGENDA.focus.map((row) => (
-                <AgendaTile key={row.title} {...row} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats — streak / focus today / open today */}
-      <div className="grid grid-cols-3 border-y border-border/50">
-        {[
-          {
-            label: "Streak",
-            value: `${DEMO_STREAK}`,
-            suffix: " days",
-            hint: "",
-            icon: <StreakFlame days={DEMO_STREAK} size="sm" animated={false} />,
-          },
-          {
-            label: "Focus today",
-            value: "96",
-            suffix: " min",
-            hint: "2 sessions · vs yesterday",
-            icon: <Timer className="h-3.5 w-3.5 text-muted" aria-hidden />,
-          },
-          {
-            label: "Open today",
-            value: "3",
-            suffix: "",
-            hint: "Overdue + due today",
-            icon: <ListTodo className="h-3.5 w-3.5 text-muted" aria-hidden />,
-          },
-        ].map((stat, i) => (
-          <div
-            key={stat.label}
-            className={cn("flex flex-col justify-between p-3", i > 0 && "border-l border-border/50")}
-          >
-            <div className="flex items-center justify-between gap-1">
-              <p className="text-[12px] font-medium text-muted">{stat.label}</p>
-              {stat.icon}
-            </div>
-            <div className="mt-2">
-              <p className="font-mono text-xl font-medium tabular-nums tracking-tight text-foreground sm:text-2xl">
-                {stat.value}
-                <span className="text-sm font-medium text-muted-foreground">{stat.suffix}</span>
-              </p>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{stat.hint}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Rank strip + daily goal glance */}
-      <div className="flex overflow-hidden rounded-md border border-border/50">
-        <div className="min-w-0 flex-1 p-3.5 sm:p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <div className="flex shrink-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-wash text-warning">
-                <Trophy className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <div>
-                <p className="text-[12px] font-medium text-muted">Rank</p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2">
-                  <p className="text-lg font-medium tracking-tight text-foreground sm:text-xl">
-                    Scholar II
-                  </p>
-                  <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
-                    Level 8
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="mb-1.5 flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  XP to next level
-                  <span className="inline-flex items-center gap-0.5 font-medium text-foreground">
-                    <Sparkles className="h-3 w-3" aria-hidden />
-                    +42 today
-                  </span>
+          <p className="text-[15px] font-semibold tracking-tight text-foreground">Today</p>
+          <ul className="mt-1 divide-y divide-border/50">
+            {TASKS.map((task) => (
+              <li key={task.title} className="flex items-center gap-2.5 py-2">
+                <span
+                  aria-hidden
+                  className="h-4 w-4 shrink-0 rounded border-2"
+                  style={{ borderColor: colorForSubject(task.subject) }}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium text-foreground">{task.title}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground">{task.when}</span>
                 </span>
-                <span className="font-mono tabular-nums text-foreground/70">640 / 940</span>
-              </div>
-              <ProgressBar value={68} size="sm" />
-            </div>
-          </div>
+                <span className="text-[11px] tabular-nums text-muted-foreground">{task.floors} floors</span>
+              </li>
+            ))}
+            <li className="flex items-center gap-2.5 py-2">
+              <span
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded"
+                style={{ backgroundColor: colorForSubject("Biology") }}
+              >
+                <Check className="h-3 w-3 text-white" strokeWidth={3} aria-hidden />
+              </span>
+              <span className="truncate text-[13px] text-muted-foreground line-through">Lab write-up</span>
+            </li>
+          </ul>
         </div>
-        <div className="flex w-[4.75rem] shrink-0 flex-col justify-center border-l border-border/50 px-2 py-3 text-center sm:w-24 sm:px-3">
-          <p className="text-[11px] font-medium text-muted sm:text-[12px]">Daily</p>
-          <p className="mt-1 font-mono text-lg font-medium tabular-nums tracking-tight text-foreground sm:text-xl">
-            2<span className="text-muted-foreground">/3</span>
-          </p>
+        <div className="hidden sm:block">
+          <p className="text-[15px] font-semibold tracking-tight text-foreground">Goals</p>
+          {GOALS.map((goal) => (
+            <div key={goal.title} className="py-3">
+              <div className="mb-2 flex justify-between text-[13px]">
+                <span className="font-medium text-foreground">{goal.title}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {goal.done} of {goal.of}
+                </span>
+              </div>
+              <div className="flex gap-1" aria-hidden>
+                {Array.from({ length: goal.of }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cn("h-2 flex-1 rounded-sm", i < goal.done ? "bg-accent" : "bg-wash-strong")}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
-interface DashboardPreviewProps {
-  className?: string;
-}
-
-/** Static product frame for the hero — motion lives on the page, not the chrome. */
-export function DashboardPreview({ className }: DashboardPreviewProps) {
+/** Static product frame for the hero. Motion lives on the page, not the chrome. */
+export function DashboardPreview({ className }: { className?: string }) {
   return (
     <div className={cn("relative rounded-md", className)} style={landingPreviewHaloStyle}>
-      <ProductChrome title="Dashboard" className="shadow-none">
+      <ProductChrome title="Axon" className="shadow-none">
         <PreviewBody />
       </ProductChrome>
     </div>

@@ -15,7 +15,7 @@ Update this file as items get resolved instead of letting it silently rot — se
 
 - **[Resolved — M3]** Mobile section nav — `LandingMobileNav` drawer: section anchors + Sign in + Get started below `md`.
 - **[Resolved — M3]** How It Works mobile — open step includes its product visual (`lg:hidden` chrome inside the accordion panel); desktop keeps sticky visual.
-- **[Resolved — M3]** Homepage / FAQ / footer / login copy aligned to `landing-spec.md` must-say / must-not-say (account required, sync, free, no AI, Board + Leitner loop; no offline-first lead).
+- **[Resolved — M3]** Homepage / FAQ / footer / login copy aligned to `landing-spec.md` must-say / must-not-say (account required, sync, free, no AI, Board loop; no offline-first lead).
 - **[Resolved — M3]** `/faq` uses shared `bg-background` / foreground tokens (same forced-dark marketing shell as `/`).
 - **[Resolved — M3]** Risk-reversal under Hero + Final CTA: “Free account · no credit card · sync included.” FAQ preview links to `/faq`.
 
@@ -25,7 +25,7 @@ Update this file as items get resolved instead of letting it silently rot — se
 - **[Subsumed]** "Recent" column had no footer strip while Goals/Rank did (uneven baseline) — moot once Personal goals/Recent are removed from the dashboard per the new PRD scope.
 - **[Resolved — M1]** Dashboard trim (§9): removed Up next, Focus this week chart, Personal goals / Recent bottom trio, and agenda inline goal-progress bars. Stats strip + Rank preview remain; Rank strip now links to `/rank`.
 - **[Resolved — post-M2]** Dashboard re-coupling (`dashboard-improvements.md`): due-cards cue, daily `n/3` on Rank strip, Clear day CTAs, New objective → `?new=1`, Open today stats (replacing all-time intervals), active timer chip, agenda `+N more` overflow.
-- **[Resolved — M2 sweep]** Due cue deep-links to `/flashcards?study=due`; scheduled focus/calendar capped separately so overflow isn't silent; agenda + Open today refresh after midnight; empty-state timer CTA matches header.
+- **[Resolved]** The dashboard was replaced by Home on 2026-12-24 (`current-state.md`).
 
 ## Kanban
 
@@ -52,14 +52,6 @@ Update this file as items get resolved instead of letting it silently rot — se
 ## Goals
 
 - **[Resolved — M1]** User-configurable daily/weekly targets (including focus-minutes) and the generic `buildInsight` blurb — replaced with fixed system defaults (3 objectives/day, 15/week), live progress from board completions only, and a decluttered Goals page without edit-target or Insights chrome.
-
-## Flashcards
-
-- **[Resolved — M2]** Leitner spaced repetition shipped — cards carry `box` / `dueAt`; Library **Study** queues due cards across sets; Know/Forgot (and Test) advance the schedule. Specs live in code (`src/lib/flashcards/leitner.ts`).
-- **[Resolved — M2]** Flashcards review UX polish (`flashcards-improvements.md`): schedule-visible overview, honest caught-up Study, set context in due Study, edit cards/set metadata without resetting schedule, session end summary.
-- **[Resolved — M2 sweep]** Session-complete empty flash fixed; summary copy for remaining Forgot cards; library set tiles show due counts; Dashboard due link opens Study via `?study=due`; Test chrome says Library not Study.
-- **[Independent]** Legacy folders may still store old purple hex colors in `localStorage` from before the token migration — self-healing (users can recolor via Edit), low priority.
-- **[Resolved — M1]** Home left-rail duplication ("Continue studying" / "Recent folders" sections) and the "Visual gallery" tab (lazy-loaded Three.js dome view) removed — the plain grid library is now the only view, cutting the duplicate entry points and the extra bundle weight the dome pulled in on every page load.
 
 ## Settings
 

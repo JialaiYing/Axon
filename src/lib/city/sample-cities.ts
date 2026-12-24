@@ -1,5 +1,5 @@
 import { localDateKey } from "@/lib/goals-utils";
-import { LANDMARK_FLOORS, TASK_FLOORS, EVENT_FLOORS, FLASHCARD_FLOORS, earnsLandmark, focusFloors, streakBonus } from "./rules";
+import { LANDMARK_FLOORS, TASK_FLOORS, EVENT_FLOORS, earnsLandmark, focusFloors, streakBonus } from "./rules";
 import type { CityRow, CitySource } from "./types";
 
 /** Made-up cities for the development preview. */
@@ -48,8 +48,7 @@ function history(now: Date, days: number, daysAgo: number, skip: number): CityRo
       const roll = random();
       if (i === 0 || roll < 0.4) add("focus", focusFloors(pick(MINUTES)), i * 60);
       else if (roll < 0.75) add("task", TASK_FLOORS[pick(PRIORITIES)], i * 60);
-      else if (roll < 0.9) add("event", EVENT_FLOORS, i * 60);
-      else add("flashcards", FLASHCARD_FLOORS, i * 60);
+      else add("event", EVENT_FLOORS, i * 60);
     }
     if (earnsLandmark(streak)) add("streak", LANDMARK_FLOORS, 600, 0);
   }

@@ -542,7 +542,7 @@ export default function SettingsPage() {
               <SettingBlock icon={Bell} title="Notifications">
                 <div className="mb-3 flex flex-col gap-2">
                   <ToggleRow
-                    label="Missed objective / calendar event"
+                    label="Missed task or event"
                     checked={missedScheduleEnabled}
                     onChange={(next) => {
                       setMissedScheduleNotificationPreference(next);

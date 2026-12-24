@@ -22,7 +22,7 @@ export const FAQS = [
     id: "ai",
     question: "Does Axon use AI?",
     answer:
-      "No. Your streaks, XP, and flashcard reviews are all based on what you've done in the app.",
+      "No. Your streaks, XP, and city are all based on what you've done in the app.",
   },
   {
     id: "clear-data",

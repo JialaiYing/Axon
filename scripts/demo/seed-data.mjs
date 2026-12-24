@@ -140,7 +140,7 @@ export function buildSeedData() {
     },
     {
       id: "demo-o8",
-      title: "Spanish flashcard review",
+      title: "Spanish vocab review",
       subject: "Spanish",
       priority: "low",
       progress: 100,
@@ -214,88 +214,6 @@ export function buildSeedData() {
     label: "Personal focus session",
   });
 
-  const folders = [
-    {
-      id: "demo-f1",
-      title: "Organic Chemistry",
-      color: "#3b82f6",
-      createdAt: isoDaysAgo(20),
-      lastOpenedAt: isoDaysAgo(0, 8, 5),
-      showInDome: true,
-      pinned: true,
-    },
-    {
-      id: "demo-f2",
-      title: "Spanish",
-      color: "#a855f7",
-      createdAt: isoDaysAgo(18),
-      lastOpenedAt: isoDaysAgo(1, 17, 0),
-      showInDome: true,
-      pinned: false,
-    },
-  ];
-
-  function makeCards(n, masteredCount) {
-    return Array.from({ length: n }, (_, i) => {
-      const mastered = i < masteredCount;
-      const correct = mastered ? 5 + i : 1;
-      const incorrect = mastered ? 1 : 3;
-      return {
-        id: uid("c"),
-        front: `Term ${i + 1}`,
-        back: `Definition ${i + 1}`,
-        correctCount: correct,
-        incorrectCount: incorrect,
-        masteryPercent: Math.round((correct / (correct + incorrect)) * 100),
-      };
-    });
-  }
-
-  const sets = [
-    {
-      id: "demo-set1",
-      title: "Functional Groups",
-      description: "Naming + reactivity of common functional groups.",
-      subject: "Organic Chemistry",
-      folderId: "demo-f1",
-      createdAt: isoDaysAgo(19),
-      updatedAt: isoDaysAgo(0, 8, 5),
-      lastOpenedAt: isoDaysAgo(0, 8, 5),
-      pinned: true,
-      cards: makeCards(10, 7),
-    },
-    {
-      id: "demo-set2",
-      title: "Reaction Mechanisms",
-      subject: "Organic Chemistry",
-      folderId: "demo-f1",
-      createdAt: isoDaysAgo(15),
-      updatedAt: isoDaysAgo(6),
-      lastOpenedAt: isoDaysAgo(6),
-      cards: makeCards(8, 3),
-    },
-    {
-      id: "demo-set3",
-      title: "Common Verbs — Present Tense",
-      subject: "Spanish",
-      folderId: "demo-f2",
-      createdAt: isoDaysAgo(17),
-      updatedAt: isoDaysAgo(1, 17, 0),
-      lastOpenedAt: isoDaysAgo(1, 17, 0),
-      pinned: true,
-      cards: makeCards(12, 9),
-    },
-    {
-      id: "demo-set4",
-      title: "Cell Biology Basics",
-      subject: "Biology",
-      createdAt: isoDaysAgo(10),
-      updatedAt: isoDaysAgo(4),
-      lastOpenedAt: isoDaysAgo(4),
-      cards: makeCards(6, 4),
-    },
-  ];
-
   const timers = [
     {
       id: "demo-t1",
@@ -345,8 +263,6 @@ export function buildSeedData() {
     "axon:kanban:objectives": objectives,
     "axon:pomodoro:sessions": sessions,
     "axon:pomodoro:timers": timers,
-    "axon:flashcards:folders": folders,
-    "axon:flashcards:sets": sets,
     "axon:goals": goals,
     "axon:progress:v1": progress,
   };

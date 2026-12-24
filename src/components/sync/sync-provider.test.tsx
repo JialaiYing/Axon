@@ -52,3 +52,10 @@ it("imports nothing when the download fails", async () => {
   expect(readCityRows()).toEqual([]);
   quiet.mockRestore();
 });
+
+it("clears out flashcards left in the browser", () => {
+  window.localStorage.setItem("axon:flashcards:sets", "[{}]");
+  window.localStorage.setItem("axon:flashcards:folders", "[{}]");
+  render(<SyncProvider>{null}</SyncProvider>);
+  expect(Object.keys(window.localStorage).filter((key) => key.includes("flashcards"))).toEqual([]);
+});

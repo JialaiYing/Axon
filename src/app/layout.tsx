@@ -43,7 +43,7 @@ const jetbrainsMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const TITLE = "Axon: Study smarter, stay consistent";
 const DESCRIPTION =
-  "Plan your work, stay focused, and review your flashcards in one place. Create a free account to get started.";
+  "Finish your work and watch a city grow from it. Create a free account to get started.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,7 +57,6 @@ export const metadata: Metadata = {
     "productivity dashboard",
     "pomodoro timer",
     "study planner",
-    "flashcards app",
     "student to-do board",
     "focus mode",
   ],

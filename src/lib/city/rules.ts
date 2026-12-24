@@ -9,7 +9,6 @@ export const FOCUS_MIN_FLOORS = 2;
 export const FOCUS_MAX_FLOORS = 12;
 export const TASK_FLOORS: Record<Priority, number> = { low: 2, medium: 3, high: 4, urgent: 5 };
 export const EVENT_FLOORS = 2;
-export const FLASHCARD_FLOORS = 3;
 
 /** Rewards past this many in a day each add a floor to that day's last building. */
 export const BUILDINGS_PER_DAY = 8;

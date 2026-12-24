@@ -1,5 +1,7 @@
 # Axon — Product Requirements Document (v2, differentiation-led)
 
+> **Partly out of date since 2026-12-24.** Flashcards were removed, goals moved to Home, and rank and analytics became Progress. Kept as history; see `current-state.md` for the app today.
+
 **Status:** Draft for review (revised Aug 2026 — City dropped; unlockable dark palettes replace ambient backgrounds). City decision replaced Dec 2026, see `city.md`
 **Supersedes:** the earlier `docs/product-requirements.md` (stabilization-only framing)
 **Prepared:** July 27, 2026; gamification §4 revised August 2, 2026

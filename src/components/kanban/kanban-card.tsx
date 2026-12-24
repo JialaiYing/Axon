@@ -180,7 +180,7 @@ function KanbanCardView({
             )}
             <button
               type="button"
-              aria-label="Edit objective"
+              aria-label="Edit task"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
@@ -192,7 +192,7 @@ function KanbanCardView({
             </button>
             <button
               type="button"
-              aria-label="Delete objective"
+              aria-label="Delete task"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();

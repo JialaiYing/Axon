@@ -19,13 +19,13 @@ An earlier draft of this idea was dropped (`opinions.md`, `product-requirements.
 | 0. Make the foundations safe | Done | 2026-12-23, `163e76c` | See "Notes for later phases" under Phase 0 |
 | 1. City rules | Done | 2026-12-23, `8b999b1` | See "Notes for later phases" under Phase 1 |
 | 2. Drawing the city | Done | 2026-12-23, `43d64b2` | See "Notes for later phases" under Phase 2 |
-| 3. Saving and earning | Done | 2026-12-23 | The owner signed in and 21 rows were saved to Supabase. A real second device hasn't been confirmed. See "Notes for later phases" under Phase 3 |
-| 4. City page and dashboard | Not started | | |
-| 5. Watching it build | Not started | | |
+| 3. Saving and earning | Done | 2026-12-23, `eabacb4` | The owner signed in and 21 rows were saved to Supabase. A real second device hasn't been confirmed. See "Notes for later phases" under Phase 3 |
+| 4. City on Home | Partly done | | The 3D city is the top of Home instead of a separate `/city` page. Choosing buildings by keyboard is left |
+| 5. Watching it build | Partly done | | Works on Home and behind the timer. The corner view for other pages is left |
 | 6. Plan it, then build it | Not started | | |
-| 7. Going dark and rebuilding | Not started | | |
+| 7. Going dark and rebuilding | Partly done | | Empty lots and the messages about dark or lost buildings are in |
 | 8. Pick your building | Not started | | |
-| 9. Polish and launch | Not started | | |
+| 9. Polish and launch | Partly done | | Landing page and docs are updated |
 
 ## Rules
 
@@ -41,7 +41,6 @@ Decided by the owner: the starter city, live building, streaks speeding things u
 | Focus session (full work interval) | 1 floor per 10 minutes, rounded down, from 2 to 12 floors |
 | Board task | 2 / 3 / 4 / 5 floors for low / medium / high / urgent |
 | Calendar-only event | 2 floors, when marked done |
-| Flashcard session | 3 floors, once a day |
 
 - Each thing pays once. Un-finishing and re-finishing a task gives nothing extra.
 - Breaks earn nothing. A focus session stopped early (at least a minute in) adds and restores nothing, but counts as an active day, so the city stays as it is.
@@ -67,11 +66,22 @@ Decided by the owner: the starter city, live building, streaks speeding things u
 ## How it's stored
 
 - **One saved row per reward, never edited or deleted.** Rows go in a new synced list, `axon:city:buildings`, in a new table, `city_buildings`. Rows hold: `id`, `source`, `subject`, `floors`, `streakBonus`, `earnedAt`, `localDay`, `updatedAt`.
-- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`, `partial:<localDay>`, `start`. The same reward from two devices becomes one building.
+- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `streak:<localDay>`, `partial:<localDay>`, `start`. The same reward from two devices becomes one building.
+- **Old flashcard rows still count.** Flashcards were removed on 2026-12-24, but rows saved as `flashcards:<localDay>` keep their building. Dropping them would shift every later building.
 - **Why not work it out from existing tasks?** Finished tasks are permanently deleted after a while in the recycle bin, which would take their buildings with them.
 - **Losses are calculated, never saved.** One pure function, `cityAt(rows, now)`, replays the rows and returns standing buildings, lost buildings, days away and whether the lights are out. No scheduled server job, and no device can delete another's city.
 - **Starters aren't saved either.** They are constants, so there's no signup step that can fail.
-- **Position** comes from a building's order, on a grid spiralling out from the center, so nothing moves around.
+- **Position** comes from a building's order. Each 3D city has its own street plan with numbered lots, so nothing moves around as it grows.
+
+## The look
+
+The owner replaced the flat isometric drawing with a 3D city on 2026-12-24.
+
+- 14 cities, all free to pick: `src/components/city/engine/catalog.ts`. The chosen city and time of day stay on the device (`axon:city:look`).
+- `engine/plans.js` and `more-plans.js` hold the street plans, `build.js` and `more-buildings.js` the buildings, and `view.js` the camera, light, water and gestures. They are plain JavaScript; the types are in `view.d.ts`.
+- `<CityView>` is the React wrapper. It falls back to the flat `CityScene` when 3D isn't available.
+- Only buildings this device hasn't shown yet rise (`axon:city:shown`).
+- `/city-preview` (development only, no sign-in) shows every city, size and light, and has a pretend timer.
 
 ## Phase 0: Make the foundations safe
 
@@ -142,7 +152,6 @@ Built on sample data, before anything is saved, so the look can be approved chea
 - [x] Save a `partial` row where stopped sessions are logged (inside `logSession`, which every caller uses)
 - [x] Award from focus sessions (`use-pomodoro-sessions.ts`) and tasks (next to each `awardObjectiveCompletionXp` call in `use-objectives.ts`)
 - [x] Add "Mark done" to the calendar event popover, and award calendar-only events
-- [x] Award finished flashcard sessions, both Study and Test
 - [x] Existing users: after the first sync, create buildings from past sessions and finished tasks, without animation. Days before launch never count as time away
 - [x] Landmark on every 7th streak day, awarded with the finished focus session that reaches it
 
@@ -157,33 +166,42 @@ Built on sample data, before anything is saved, so the look can be approved chea
 - A task moved between the board and calendar-only still pays once.
 - "Mark done" shows for anything unfinished on the calendar, board tasks included.
 - Stopping a timer from the calendar's agenda discards its minutes (it did before this phase), so it doesn't mark the day as active either.
-- Checked with automated tests, including two simulated devices. The owner saw rows saved to the real Supabase after signing in. Not confirmed: a real second device, or "Mark done" and flashcards on the signed-in screens.
+- Checked with automated tests, including two simulated devices. The owner saw rows saved to the real Supabase after signing in. Not confirmed: a real second device, or "Mark done" on the signed-in screens.
 
-## Phase 4: City page and dashboard
+## Phase 4: City on Home
 
-- [ ] `/city` page, linked under Progress in `src/constants/navigation.ts`
-- [ ] Buildings standing, current streak and rest days left (the dashboard already shows them). Selecting a building shows what earned it and when
-- [ ] Small city strip on the dashboard linking to `/city`, so new users see their 4 buildings right away
-- [ ] Keyboard and screen reader support, including a text summary of the city
+Changed on 2026-12-24: the city is the top of Home (`/dashboard`), so there is no `/city` page or strip.
 
-**Done when:** a brand new account sees its starter city on the dashboard without doing anything.
+- [x] The city on Home, with streak, rest days left, focus minutes and rank on it
+- [x] Selecting a building shows what earned it and when
+- [x] Full screen, zoom, turn, tilt, and a choice of city and light
+- [x] A text summary for screen readers, and arrow keys, plus and minus to move the view
+- [ ] Choose a building by keyboard. Only pointer and touch can so far
+
+**Done when:** a brand new account sees its starter city on Home without doing anything, and everything on it works by keyboard.
 
 ## Phase 5: Watching it build
 
-- [ ] Finishing anything opens a small corner view on any page: the building rises floor by floor for about 3 seconds, then the view closes. Selecting it opens `/city`
+- [x] Finishing a task on Home builds it in the city above
+- [x] During a focus session, the building goes up with the timer, on Focus and in full screen. The camera moves in on it, and stays a moment once it's done
+- [x] Stopping early clears the construction site
+- [x] Reduced motion: the building simply appears
+- [ ] Finishing something on the Board or Calendar shows it going up in a small corner view. Today it rises the next time Home is opened
 - [ ] Several rewards at once queue up. A long queue becomes one combined moment
-- [ ] During a focus session, the building goes up with the timer, in Focus Mode and on the Pomodoro page
-- [ ] Stopping early clears the construction site
 - [ ] Combine with the existing XP animation (`xp-burst-overlay.tsx`) so they don't compete
-- [ ] Reduced motion: the building simply appears
 
-**Done when:** all four sources show the build live, and a refresh mid-timer keeps the right construction height.
+**Done when:** every source shows the build live, and a refresh mid-timer keeps the right construction height.
+
+**Notes for later phases:**
+- `siteForTimer()` in `src/lib/city/site.ts` works out the building under construction. It has the id its reward will be saved under, so the finished building looks the same.
+- A reload pauses a running timer (it always has). The height is kept.
+- Once a day's 8 buildings are up, a timer has no site of its own, because its reward adds a floor to the last building.
 
 ## Phase 6: Plan it, then build it
 
 Planning when to start has some of the strongest evidence for getting people to act. This gives the city a part to play before the work, not only after it.
 
-- [ ] Choose a day and time for the next focus session, from the dashboard strip, `/city`, or the end of a session. Two taps for "same time tomorrow"
+- [ ] Choose a day and time for the next focus session, from Home or the end of a session. Two taps for "same time tomorrow"
 - [ ] Decide where plans are saved. Tasks can already be scheduled (`scheduleObjective`); a plan without a task needs a home that syncs
 - [ ] The plan marks out a building site on the next empty lot, showing its time
 - [ ] Starting a focus session that day begins construction there, even if it's late
@@ -196,11 +214,11 @@ Planning when to start has some of the strongest evidence for getting people to 
 
 The rules and the basic look already exist. This phase makes them clear to the user.
 
-- [ ] Lost buildings appear as empty lots, so there's something to win back
+- [x] Lost buildings appear as empty lots, so there's something to win back
 - [ ] The lights visibly come back on when the user returns
 - [ ] On return, one warm message about the comeback bonus, and how many buildings can be restored. No guilt. Shown once per absence
 - [ ] Rewards show the new building and the restored ones together
-- [ ] The dashboard strip says when the next building falls, only in the last 2 days before it does
+- [ ] Home says when the next building falls, only in the last 2 days before it does
 - [ ] Development-only date control for testing absences
 
 **Done when:** 3, 4, 10, 11 and 60 days away all match the rules.
@@ -217,13 +235,13 @@ The rules and the basic look already exist. This phase makes them clear to the u
 
 - [ ] Try it with about five students for two weeks, then adjust `rules.ts`
 - [ ] Accessibility check and phone-size check
-- [ ] Add the city to the landing page and update `landing-spec.md`, which currently bans mentioning it
-- [ ] Update `current-state.md`, `CLAUDE.md` and `README.md`
+- [x] Add the city to the landing page and update `landing-spec.md`
+- [x] Update `current-state.md`, `CLAUDE.md` and `README.md`
 - [ ] **(Owner)** Final look, then deploy
 
 ## Not in this version
 
-Coins, shops, placing buildings yourself, visiting friends' cities, 3D, sound, vacation mode, and email reminders. Without email or push, someone who never opens Axon won't know their city is shrinking until they return. Revisit that after the student trial.
+Coins, shops, placing buildings yourself, visiting friends' cities, sound, vacation mode, and email reminders. Without email or push, someone who never opens Axon won't know their city is shrinking until they return. Revisit that after the student trial.
 
 ## Checking each phase
 

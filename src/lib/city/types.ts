@@ -1,4 +1,7 @@
-/** "streak" is the landmark for every 7th streak day. The rest are finished work. */
+/**
+ * "streak" is the landmark for every 7th streak day. The rest are finished work.
+ * "flashcards" can't be earned any more, but buildings from it still stand.
+ */
 export type BuildingSource = "focus" | "task" | "event" | "flashcards" | "streak";
 
 /**

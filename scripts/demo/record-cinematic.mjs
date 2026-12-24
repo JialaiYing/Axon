@@ -1,8 +1,8 @@
 // Records real screen footage of every major Axon feature for a "cinematic"
 // 15s highlight reel (not currently linked from the README — kept here for
 // whenever a demo video is needed again). Drives actual interactions — a
-// kanban drag, a calendar tab switch, a running pomodoro ring, a flashcard
-// flip, a chart hover, a filling goal bar — so the editing pass
+// kanban drag, a calendar tab switch, a running timer over the city,
+// a chart hover — so the editing pass
 // (build-cinematic.mjs) has real motion to cut, speed-ramp, and whip-pan
 // between instead of animating dead screenshots.
 import { chromium } from "playwright";
@@ -20,7 +20,6 @@ const ONBOARDING_SEEN = {
   dashboard: true,
   kanban: true,
   calendar: true,
-  flashcards: true,
   pomodoro: true,
   analytics: true,
   goals: true,
@@ -182,28 +181,7 @@ async function main() {
   );
 
   results.push(
-    await withClip(browser, "5-flashcards", async (page) => {
-      await seed(page);
-      await page.goto(`${BASE_URL}/flashcards`, { waitUntil: "load" });
-      await page.waitForTimeout(HYDRATE_BUFFER_MS);
-      await page.waitForTimeout(1300);
-      const setCard = page.getByText("Functional Groups", { exact: true }).first();
-      if (await setCard.count()) {
-        // Clicking the set opens the single-card study view inline (no
-        // separate "Study" button/dialog in this flow).
-        await setCard.click();
-        await page.waitForTimeout(1300);
-        const flip = page.getByRole("button", { name: "Show back of card" });
-        if (await flip.count()) {
-          await flip.click();
-          await page.waitForTimeout(950);
-        }
-      }
-    })
-  );
-
-  results.push(
-    await withClip(browser, "6-analytics", async (page) => {
+    await withClip(browser, "5-progress", async (page) => {
       await seed(page);
       await page.goto(`${BASE_URL}/analytics`, { waitUntil: "load" });
       await page.waitForTimeout(HYDRATE_BUFFER_MS);
@@ -217,17 +195,6 @@ async function main() {
           await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3, { steps: 12 });
         }
       }
-      await page.waitForTimeout(900);
-    })
-  );
-
-  results.push(
-    await withClip(browser, "7-goals", async (page) => {
-      await seed(page);
-      await page.goto(`${BASE_URL}/goals`, { waitUntil: "load" });
-      await page.waitForTimeout(HYDRATE_BUFFER_MS);
-      await page.waitForTimeout(1400);
-      await page.mouse.move(500, 400);
       await page.waitForTimeout(900);
     })
   );

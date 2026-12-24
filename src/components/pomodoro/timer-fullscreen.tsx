@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Minimize2, Target, Coffee } from "lucide-react";
+import { Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,10 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TimerDisplay } from "@/components/pomodoro/timer-display";
+import { FocusCity } from "@/components/pomodoro/focus-city";
+import { TimerPanel } from "@/components/pomodoro/timer-panel";
 import { TimerControls } from "@/components/pomodoro/timer-controls";
 import { showBrowserNotification } from "@/lib/notifications/browser";
-import { phaseLabel } from "@/lib/pomodoro-utils";
 import type { PomodoroTimerInstance } from "@/types";
 
 interface TimerFullscreenOverlayProps {
@@ -164,53 +164,20 @@ export function TimerFullscreenOverlay({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-background"
+            className="fixed inset-0 z-[100] bg-[#0a0d1a]"
             role="dialog"
             aria-modal="true"
             aria-label="Focus mode"
           >
-            <button
-              type="button"
-              aria-label="Exit focus mode"
-              title="Exit focus mode"
-              onClick={requestExit}
-              className="absolute right-6 top-6 flex h-9 w-9 items-center justify-center rounded-md border border-border/60 bg-transparent text-muted-foreground shadow-none transition-colors duration-150 hover:bg-wash hover:text-foreground active:scale-95 light:border-border"
-            >
-              <Minimize2 className="h-4 w-4" />
-            </button>
-
-            <motion.div
-              initial={{ opacity: 0, y: 14, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14, scale: 0.97 }}
-              transition={{ duration: 0.3, ease: [0.21, 0.47, 0.32, 0.98] }}
-              className="flex flex-col items-center gap-5 px-6"
-            >
-              <h2 className="max-w-2xl px-4 text-center font-sans text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                {timer.label}
-              </h2>
-
-              <span className="inline-flex items-center gap-1 text-[14px] font-medium text-muted-foreground">
-                {timer.source === "objective" ? (
-                  <Target className="h-3.5 w-3.5" />
-                ) : (
-                  <Coffee className="h-3.5 w-3.5" />
-                )}
-                Focus Mode · {phaseLabel(timer.phase ?? "work")}
-              </span>
-
-              <TimerDisplay
-                remainingSeconds={remainingSeconds}
-                totalSeconds={timer.durationSeconds || 1}
-                size={420}
-              />
-
-              <TimerControls
-                status={timer.status}
-                onPause={onPause}
-                onResume={onResume}
-                onStop={handleStop}
-              />
+            <FocusCity>
+              <TimerPanel timer={timer} remainingSeconds={remainingSeconds}>
+                <TimerControls
+                  status={timer.status}
+                  onPause={onPause}
+                  onResume={onResume}
+                  onStop={handleStop}
+                />
+              </TimerPanel>
 
               <AnimatePresence>
                 {leaveHint && (
@@ -218,13 +185,23 @@ export function TimerFullscreenOverlay({
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="text-[14px] font-medium text-warning"
+                    className="mt-2 text-center text-[14px] font-medium text-warning"
                   >
                     Session paused
                   </motion.p>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </FocusCity>
+
+            <button
+              type="button"
+              aria-label="Exit focus mode"
+              title="Exit focus mode"
+              onClick={requestExit}
+              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-black/55 text-white/80 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white sm:right-6 sm:top-6"
+            >
+              <Minimize2 className="h-4 w-4" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
