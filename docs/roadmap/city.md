@@ -16,8 +16,8 @@ An earlier draft of this idea was dropped (`opinions.md`, `product-requirements.
 
 | Phase | Status | Finished | Notes |
 |---|---|---|---|
-| 0. Make the foundations safe | Done | 2026-12-23 | See "Notes for later phases" under Phase 0 |
-| 1. City rules | Not started | | |
+| 0. Make the foundations safe | Done | 2026-12-23, `163e76c` | See "Notes for later phases" under Phase 0 |
+| 1. City rules | Done | 2026-12-23 | See "Notes for later phases" under Phase 1 |
 | 2. Drawing the city | Not started | | |
 | 3. Saving and earning | Not started | | |
 | 4. City page and dashboard | Not started | | |
@@ -36,29 +36,29 @@ Decided by the owner: the starter city, live building, streaks speeding things u
 
 | Finished | Building |
 |---|---|
-| Focus session (full work interval) | 1 floor per 10 minutes, from 2 to 12 floors |
+| Focus session (full work interval) | 1 floor per 10 minutes, rounded down, from 2 to 12 floors |
 | Board task | 2 / 3 / 4 / 5 floors for low / medium / high / urgent |
 | Calendar-only event | 2 floors, when marked done |
 | Flashcard session | 3 floors, once a day |
 
 - Each thing pays once. Un-finishing and re-finishing a task gives nothing extra.
-- Breaks, and timers stopped early, earn nothing.
+- Breaks earn nothing. A focus session stopped early (at least a minute in) adds and restores nothing, but counts as an active day, so the city stays as it is.
 - The first 8 rewards in a day are buildings. After that, each adds a floor to that day's last building, so splitting work into tiny tasks doesn't pay.
 - Color comes from the subject, using `colorForSubject()`.
 
 **Streaks** (the app's existing streak, `computeCurrentStreak`: consecutive days with focus time)
 - 3+ days: +1 floor on every new building. 7+ days: +2. 14+ days: +3.
-- Every 7th day of a streak also adds a landmark building.
+- Every 7th day of a streak also adds a landmark building, 10 floors, with no streak bonus. Landmarks sit outside the daily limit, and don't count as activity or restore anything.
 
 **Losing buildings**
-- A day counts as active if anything in the earning table was finished. Opening the app isn't enough.
-- 3 full days away cost nothing. From the 4th, one building falls per day, newest first.
-- Coming back stops it at once. Each reward then also restores one lost building, until all are back.
+- A day counts as active if anything in the earning table was finished, or a focus session was stopped early. Opening the app isn't enough.
+- 3 full days away cost nothing. From the 4th, one building falls per day, newest first. Today only counts once it's over: last active Monday, the first building falls as Saturday begins.
+- Coming back stops it at once. Each reward then also restores one lost building, until all are back. The last to fall returns first, to its old place.
 
 ## How it's stored
 
 - **One saved row per reward, never edited or deleted.** Rows go in a new synced list, `axon:city:buildings`, in a new table, `city_buildings`. Rows hold: `id`, `source`, `subject`, `floors`, `streakBonus`, `earnedAt`, `localDay`, `updatedAt`.
-- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`. The same reward from two devices becomes one building.
+- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`, `partial:<localDay>`. The same reward from two devices becomes one building.
 - **Why not work it out from existing tasks?** Finished tasks are permanently deleted after a while in the recycle bin, which would take their buildings with them.
 - **Losses are calculated, never saved.** One pure function, `cityAt(rows, now)`, replays the rows and returns standing buildings, lost buildings and days away. No scheduled server job, and no device can delete another's city.
 - **Starters aren't saved either.** They are constants, so there's no signup step that can fail.
@@ -86,13 +86,20 @@ The city depends on completed work being recorded once and synced correctly.
 
 No visuals. New folder `src/lib/city/`.
 
-- [ ] `rules.ts`: every number from "Rules" above
-- [ ] `types.ts`: saved row and calculated city
-- [ ] `city-at.ts`: `cityAt(rows, now)`
-- [ ] `layout.ts`: building order to grid position
-- [ ] Tests: new user, daily cap, each streak tier, 3 vs 4 days away, long absence never touching starters, rebuilding, clock changes, duplicate rows, rows in any order
+- [x] `rules.ts`: every number from "Rules" above
+- [x] `types.ts`: saved row and calculated city
+- [x] `city-at.ts`: `cityAt(rows, now)`
+- [x] `layout.ts`: building order to grid position
+- [x] Tests: new user, daily cap, each streak tier, 3 vs 4 days away, long absence never touching starters, rebuilding, clock changes, duplicate rows, rows in any order
 
 **Done when:** every rule has a passing test.
+
+**Notes for later phases:**
+- `cityAt` returns `standing`, `lost` and `daysAway`. Each building has an `order` for `gridPosition()`, which is a plain spiral. Roads and districts are left to Phase 2.
+- Rewards past the daily 8 have no height limit, so a very busy day makes one very tall building. Phase 2 should draw that sensibly.
+- Rows dated more than a day ahead are ignored until that day, so one wrong clock can't empty a city.
+- Sessions stopped early are saved as rows with source `partial` and 0 floors, which `cityAt` treats as activity only.
+- A row that syncs late from an offline device takes its place by date, so buildings earned after it shift by one square.
 
 ## Phase 2: Drawing the city
 
@@ -115,10 +122,11 @@ Built on sample data, before anything is saved, so the look can be approved chea
 - [ ] Make `pullArray` fetch in pages. Supabase returns 1,000 rows per request by default, and rows missing from a pull are treated as deleted
 - [ ] `src/lib/city/store.ts`: `awardBuilding()`, does nothing if the id exists, and announces new ones (same pattern as `xp-events.ts`)
 - [ ] `src/hooks/use-city.ts`: reads rows, returns `cityAt()`
+- [ ] Save a `partial` row where stopped sessions are logged (`pomodoro/page.tsx` twice, `calendar-page.tsx`)
 - [ ] Award from focus sessions (`use-pomodoro-sessions.ts`) and tasks (next to each `awardObjectiveCompletionXp` call in `use-objectives.ts`)
 - [ ] Add "Mark done" to the calendar event popover, and award calendar-only events. Today they can only be finished through the edit form
 - [ ] Award finished flashcard sessions, both Study and Test
-- [ ] Existing users: after the first sync, create buildings from past sessions and finished tasks, without animation. Days before launch never count as time away
+- [ ] Existing users: after the first sync, create buildings from past sessions and finished tasks, without animation. Days before launch never count as time away. `cityAt` doesn't handle this yet: gaps between old rows would count as absences
 
 **Done when:** each source adds exactly one building, and it appears on a second device.
 
