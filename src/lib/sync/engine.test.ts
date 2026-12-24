@@ -103,4 +103,17 @@ describe("lists", () => {
     await pushAll(server.client, USER);
     expect(serverPayload("objectives").title).toBe("new");
   });
+
+  it("keeps every row of a list longer than one page", async () => {
+    const many = Array.from({ length: 2500 }, (_, i) => ({ ...task("t", T1), id: `task-${i}` }));
+    switchDevice("laptop");
+    store(OBJECTIVES, many);
+    await syncAll(server.client, USER);
+    await syncAll(server.client, USER);
+    expect(stored(OBJECTIVES)).toHaveLength(2500);
+
+    switchDevice("phone");
+    await syncAll(server.client, USER);
+    expect(stored(OBJECTIVES)).toHaveLength(2500);
+  });
 });

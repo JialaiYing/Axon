@@ -27,6 +27,7 @@ interface MonthEventChipProps {
   onResumeTimer: (timerId: string) => void;
   onReschedule: (objective: Objective, input: ScheduleInput) => void;
   onUnschedule: (objective: Objective) => void;
+  onMarkDone: (objective: Objective) => void;
   onViewEdit: (objective: Objective) => void;
 }
 
@@ -39,6 +40,7 @@ export function MonthEventChip({
   onResumeTimer,
   onReschedule,
   onUnschedule,
+  onMarkDone,
   onViewEdit,
 }: MonthEventChipProps) {
   const { objective } = event;
@@ -133,6 +135,7 @@ export function MonthEventChip({
             onResumeTimer={onResumeTimer}
             onReschedule={(input) => onReschedule(objective, input)}
             onUnschedule={() => onUnschedule(objective)}
+            onMarkDone={() => onMarkDone(objective)}
             onViewEdit={() => onViewEdit(objective)}
             onClose={() => setExpanded(false)}
           />

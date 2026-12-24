@@ -133,6 +133,14 @@ create table if not exists public.notifications (
   primary key (user_id, id)
 );
 
+create table if not exists public.city_buildings (
+  id text not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  payload jsonb not null,
+  updated_at timestamptz not null default timezone('utc', now()),
+  primary key (user_id, id)
+);
+
 -- Migration for projects created with the old schema (id was the sole PK).
 -- Rewrites each table's primary key to (user_id, id). Safe to re-run.
 do $$
@@ -148,7 +156,8 @@ begin
     'pomodoro_timers',
     'goals',
     'goal_history',
-    'notifications'
+    'notifications',
+    'city_buildings'
   ]
   loop
     select string_agg(a.attname, ',' order by array_position(i.indkey, a.attnum))
@@ -197,7 +206,8 @@ begin
     'pomodoro_timers',
     'goals',
     'goal_history',
-    'notifications'
+    'notifications',
+    'city_buildings'
   ]
   loop
     execute format('alter table public.%I enable row level security', t);

@@ -1,8 +1,11 @@
 /** "streak" is the landmark for every 7th streak day. The rest are finished work. */
 export type BuildingSource = "focus" | "task" | "event" | "flashcards" | "streak";
 
-/** "partial" is a focus session stopped early: it keeps the city standing but builds nothing. */
-export type CitySource = BuildingSource | "partial";
+/**
+ * Two sources build nothing. "partial" is a focus session stopped early, which
+ * keeps the city standing. "start" marks the day the city began.
+ */
+export type CitySource = BuildingSource | "partial" | "start";
 
 /** One saved reward. Never edited or deleted once written. */
 export interface CityRow {

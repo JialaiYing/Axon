@@ -2,6 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Row = Record<string, unknown> & { user_id: string; updated_at: string };
 
+/** Like Supabase's default: longer answers are cut off without an error. */
+const MAX_ROWS = 1000;
+
 /** In-memory stand-in for the few Supabase calls the sync engine makes. */
 export class FakeServer {
   tables = new Map<string, Row[]>();
@@ -19,13 +22,20 @@ export class FakeServer {
   private query(table: string) {
     const filters: ((row: Row) => boolean)[] = [];
     let deleting = false;
+    let sortBy: string | null = null;
+    let max = MAX_ROWS;
     const matches = (row: Row) => filters.every((filter) => filter(row));
     const result = () => {
       if (deleting) {
         this.tables.set(table, this.rows(table).filter((row) => !matches(row)));
         return { data: null, error: null };
       }
-      return { data: structuredClone(this.rows(table).filter(matches)), error: null };
+      const rows = this.rows(table).filter(matches);
+      if (sortBy) {
+        const column = sortBy;
+        rows.sort((a, b) => (String(a[column]) < String(b[column]) ? -1 : 1));
+      }
+      return { data: structuredClone(rows.slice(0, max)), error: null };
     };
     const query = {
       select: () => query,
@@ -37,6 +47,18 @@ export class FakeServer {
         filters.push((row) => row[column] === value);
         return query;
       },
+      gt: (column: string, value: string) => {
+        filters.push((row) => String(row[column]) > value);
+        return query;
+      },
+      order: (column: string) => {
+        sortBy = column;
+        return query;
+      },
+      limit: (count: number) => {
+        max = Math.min(count, MAX_ROWS);
+        return query;
+      },
       in: (column: string, values: unknown[]) => {
         filters.push((row) => values.includes(row[column]));
         return query;
@@ -45,10 +67,15 @@ export class FakeServer {
         const { data, error } = result();
         return { data: data?.[0] ?? null, error };
       },
-      upsert: async (input: Row | Row[], { onConflict }: { onConflict: string }) => {
+      upsert: async (
+        input: Row | Row[],
+        { onConflict, ignoreDuplicates }: { onConflict: string; ignoreDuplicates?: boolean }
+      ) => {
         this.upserts.push(table);
         const keys = onConflict.split(",");
         for (const row of structuredClone([input].flat())) {
+          const exists = this.rows(table).some((old) => keys.every((key) => old[key] === row[key]));
+          if (exists && ignoreDuplicates) continue;
           const rest = this.rows(table).filter((old) => keys.some((key) => old[key] !== row[key]));
           this.tables.set(table, [...rest, row]);
         }

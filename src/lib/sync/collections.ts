@@ -21,6 +21,11 @@ export interface SyncCollection {
    * `updatedAt` wins, so every local write must set `updatedAt`.
    */
   merge?: (local: unknown, remote: unknown) => object;
+  /**
+   * Arrays only: rows are never edited or deleted. The first copy to reach the
+   * server is kept, and rows the server doesn't have are sent up, not removed.
+   */
+  appendOnly?: boolean;
 }
 
 export const SYNC_COLLECTIONS: SyncCollection[] = [
@@ -49,6 +54,14 @@ export const SYNC_COLLECTIONS: SyncCollection[] = [
     table: "goals_meta",
     kind: "singleton",
     fallback: { lastDailyKey: null, lastWeeklyKey: null },
+  },
+  // Last, so a problem here can't hold up other data.
+  {
+    key: "axon:city:buildings",
+    table: "city_buildings",
+    kind: "array",
+    fallback: [],
+    appendOnly: true,
   },
 ];
 

@@ -27,6 +27,7 @@ interface MonthViewProps {
   onResumeTimer: (timerId: string) => void;
   onReschedule: (objective: Objective, input: ScheduleInput) => void;
   onUnschedule: (objective: Objective) => void;
+  onMarkDone: (objective: Objective) => void;
   onViewEdit: (objective: Objective) => void;
   /** Click empty day / date number → create an event for that day. */
   onAddForDay: (day: Date) => void;
@@ -52,6 +53,7 @@ function DayCell({
   | "onResumeTimer"
   | "onReschedule"
   | "onUnschedule"
+  | "onMarkDone"
   | "onViewEdit"
   | "onAddForDay"
 >) {
@@ -106,6 +108,7 @@ function DayCell({
             onResumeTimer={actions.onResumeTimer}
             onReschedule={actions.onReschedule}
             onUnschedule={actions.onUnschedule}
+            onMarkDone={actions.onMarkDone}
             onViewEdit={actions.onViewEdit}
           />
         ))}

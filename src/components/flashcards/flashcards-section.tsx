@@ -28,6 +28,7 @@ import { SetOverviewDialog } from "@/components/flashcards/set-overview-dialog";
 import { StudyView } from "@/components/flashcards/study-view";
 import { TestView } from "@/components/flashcards/test-view";
 import type { FlashcardFolder, FlashcardSet } from "@/types";
+import { awardFlashcards } from "@/lib/city/store";
 import { EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -428,6 +429,9 @@ export function FlashcardsSection() {
                   summaryNextHint={summaryNextHint}
                   onBack={backToLibrary}
                   onReview={handleDueReview}
+                  onCompletePass={() =>
+                    awardFlashcards(dueSession?.setId ? dueStudySet.subject : undefined)
+                  }
                   onEdit={
                     dueSession?.setId
                       ? () => setEditSetId(dueSession.setId!)
@@ -452,7 +456,10 @@ export function FlashcardsSection() {
                   onRecordResult={(cardId, correct) =>
                     recordCardResult(testSet.id, cardId, correct)
                   }
-                  onComplete={(result) => completeSet(testSet.id, result)}
+                  onComplete={(result) => {
+                    completeSet(testSet.id, result);
+                    awardFlashcards(testSet.subject);
+                  }}
                 />
               </motion.div>
             )}

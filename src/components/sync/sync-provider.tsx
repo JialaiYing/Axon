@@ -4,6 +4,7 @@ import * as React from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeLocalStorageWrites } from "@/hooks/use-local-storage";
+import { importPastWork } from "@/lib/city/import-past-work";
 import { SYNC_KEY_SET } from "@/lib/sync/collections";
 import { pullAll, pushAll, syncAll, type SyncStatus } from "@/lib/sync/engine";
 import {
@@ -86,6 +87,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
         if (mode === "full") await syncAll(supabase, user.id);
         else if (mode === "push") await pushAll(supabase, user.id);
         else await pullAll(supabase, user.id);
+        // Only once this account's own data is here, or it would import nothing.
+        if (mode !== "push" && readLastUserId() === user.id) importPastWork();
         setLastSyncedAt(new Date().toISOString());
         setStatus("synced");
       } catch (error) {

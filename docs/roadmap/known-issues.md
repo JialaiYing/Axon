@@ -75,7 +75,8 @@ Update this file as items get resolved instead of letting it silently rot — se
 ## Sync
 
 - **[Independent]** Opening Axon on a second device pauses a timer running on the first: the block on "phantom auto-starts" in `use-pomodoro-timers.ts` saves the pause, and sync carries it back.
-- **[Independent]** `pullArray` reads one page of rows. Supabase returns 1,000 by default, and rows missing from a pull are treated as deleted on another device, so a list longer than that could lose local rows. Fix scheduled in `city.md` Phase 3.
+- **[Resolved — city Phase 3]** Sync read only the first 1,000 rows of a list and treated the rest as deleted. It now reads every page.
+- **[Independent]** Stopping a timer from the calendar's agenda panel (`handleStopTimer` in `calendar-page.tsx`) discards the minutes. The Pomodoro page logs them.
 
 ## Not previously audited (found during this pass)
 

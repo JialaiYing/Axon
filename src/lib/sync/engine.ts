@@ -80,6 +80,28 @@ function readSingleton(collection: SyncCollection): Record<string, unknown> {
   return asRecord(readLocalStorage(collection.key, collection.fallback)) ?? {};
 }
 
+/** Supabase cuts a response off at 1,000 rows by default, without saying so. */
+const PAGE_SIZE = 1000;
+
+/** Every row the user has. Pages by id, so rows changing in between can't be skipped. */
+async function fetchAllRows(
+  supabase: SupabaseClient,
+  userId: string,
+  table: string,
+  columns: string
+): Promise<EntityRow[]> {
+  const rows: EntityRow[] = [];
+  for (;;) {
+    let query = supabase.from(table).select(columns).eq("user_id", userId);
+    if (rows.length > 0) query = query.gt("id", rows[rows.length - 1]!.id);
+    const { data, error } = await query.order("id").limit(PAGE_SIZE);
+    if (error) throw error;
+    const page = (data ?? []) as unknown as EntityRow[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
+
 async function pushArray(
   supabase: SupabaseClient,
   userId: string,
@@ -87,17 +109,14 @@ async function pushArray(
 ): Promise<void> {
   const serverUpdatedAt = new Map<string, number>();
   if (readArray(collection).length > 0) {
-    const { data, error } = await supabase
-      .from(collection.table)
-      .select("id, updated_at")
-      .eq("user_id", userId);
-    if (error) throw error;
-    for (const row of data ?? []) serverUpdatedAt.set(row.id, Date.parse(row.updated_at) || 0);
+    const rows = await fetchAllRows(supabase, userId, collection.table, "id, updated_at");
+    for (const row of rows) serverUpdatedAt.set(row.id, Date.parse(row.updated_at) || 0);
   }
 
   // Leave out rows another device has changed since; the next pull brings them
   // here. Rows without a timestamp can't be compared, so they still go up.
   const items = readArray(collection).filter((item) => {
+    if (collection.appendOnly) return !serverUpdatedAt.has(String(item.id));
     const localTs = entityUpdatedAt(item);
     return localTs === 0 || localTs >= (serverUpdatedAt.get(String(item.id)) ?? 0);
   });
@@ -117,7 +136,10 @@ async function pushArray(
       const chunk = rows.slice(i, i + chunkSize);
       const { error } = await supabase
         .from(collection.table)
-        .upsert(chunk, { onConflict: "user_id,id" });
+        .upsert(chunk, {
+          onConflict: "user_id,id",
+          ignoreDuplicates: Boolean(collection.appendOnly),
+        });
       if (error) throw error;
     }
   }
@@ -144,18 +166,21 @@ async function pullArray(
   userId: string,
   collection: SyncCollection
 ): Promise<void> {
-  const { data, error } = await supabase
-    .from(collection.table)
-    .select("id, payload, updated_at")
-    .eq("user_id", userId);
-  if (error) throw error;
+  const rows = await fetchAllRows(supabase, userId, collection.table, "id, payload, updated_at");
 
-  const remote = (data ?? []).map((row) => {
+  const remote = rows.map((row) => {
     const payload: Record<string, unknown> = asRecord(row.payload) ?? { id: row.id };
     if (typeof payload.id !== "string") payload.id = row.id;
     if (!payload.updatedAt && row.updated_at) payload.updatedAt = row.updated_at;
     return payload;
   });
+
+  if (collection.appendOnly) {
+    const merged = new Map(readArray(collection).map((item) => [item.id, item]));
+    for (const item of remote) merged.set(item.id, item);
+    writeLocalStorage(collection.key, () => [...merged.values()], collection.fallback as never);
+    return;
+  }
 
   const remoteIdList = remote.map((item) => String(item.id));
   const remoteIdSet = new Set(remoteIdList);

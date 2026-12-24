@@ -35,7 +35,7 @@ interface StudyViewProps {
   onBack: () => void;
   onEdit?: () => void;
   onStartTest?: () => void;
-  /** Fired once per set, the first time every card's back has been seen this session (browse mode). */
+  /** Fired once per session: every back seen (browse), or the last due card graded (review). */
   onCompletePass?: () => void;
   /**
    * Leitner review: after flip, Know / Forgot grades the card and advances.
@@ -85,6 +85,13 @@ export function StudyView({
 
   const viewedBackIds = React.useRef<Set<string>>(new Set());
   const completedFiredRef = React.useRef(false);
+
+  // Deleting the remaining cards also empties the queue, so require a graded one.
+  React.useEffect(() => {
+    if (!showSummary || knewCount + forgotCount === 0 || completedFiredRef.current) return;
+    completedFiredRef.current = true;
+    onCompletePass?.();
+  }, [showSummary, knewCount, forgotCount, onCompletePass]);
 
   React.useEffect(() => {
     viewedBackIds.current = new Set();

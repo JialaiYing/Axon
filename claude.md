@@ -115,6 +115,7 @@ src/
 - `axon:goals:history` — Closed-period goal data
 - `axon:goals:meta` — Singleton: current period keys
 - `axon:progress:v1` — Singleton: XP, level, rank, streaks, productivity
+- `axon:city:buildings` — City rewards, append-only (see `docs/roadmap/city.md`)
 
 ### 2. Domain Hooks Pattern
 
@@ -290,7 +291,7 @@ Singleton store: `axon:progress:v1`
 ### Supabase Schema
 
 - **`profiles`** — User metadata + `onboarding_seen` JSONB
-- **Entity tables:** `objectives`, `flashcard_folders`, `flashcard_sets`, `pomodoro_sessions`, `pomodoro_timers`, `goals`, `goal_history`, `notifications`
+- **Entity tables:** `objectives`, `flashcard_folders`, `flashcard_sets`, `pomodoro_sessions`, `pomodoro_timers`, `goals`, `goal_history`, `notifications`, `city_buildings`
   - Composite PK: `(user_id, id)` — browser generates IDs, not globally unique
   - Last-write-wins via `updatedAt` timestamp
 - **Singleton tables:** `progress`, `goals_meta` — one row per user

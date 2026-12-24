@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { asArray, dedupeById, readLocalStorage, useLocalStorage } from "@/hooks/use-local-storage";
+import { awardFocusSession } from "@/lib/city/store";
 import { isToday } from "@/lib/goals-utils";
 import { awardFocusSessionXp } from "@/lib/progress/store";
 import type { PomodoroSession } from "@/types";
@@ -62,6 +63,7 @@ export function usePomodoroSessions() {
       if (input.completed && input.type === "work" && input.durationMinutes > 0) {
         awardFocusSessionXp(input.durationMinutes);
       }
+      if (input.type === "work") awardFocusSession({ ...input, id });
     },
     [setRawSessions]
   );

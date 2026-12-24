@@ -174,6 +174,7 @@ If you see an error:
    - `goals_meta`
    - `progress`
    - `notifications`
+   - `city_buildings`
 
 Empty tables are expected until someone signs in and syncs.
 
@@ -436,6 +437,7 @@ Synced collections:
 - Goals, goal history, goals meta
 - Progress (XP bookkeeping)
 - Timer notification archive
+- City buildings
 
 ---
 

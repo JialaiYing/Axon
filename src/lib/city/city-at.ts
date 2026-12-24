@@ -48,8 +48,15 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
   let rewardsToday = 0;
   let lastBuildingToday: CityBuilding | null = null;
 
+  // Work from before the city existed can have long gaps. They never count.
+  const startDays = rows
+    .filter((row) => row.source === "start")
+    .map((row) => dayNumber(row.localDay))
+    .filter((day) => day <= today + 1);
+  const startDay = startDays.length > 0 ? Math.min(...startDays) : -Infinity;
+
   const daysAwayOn = (day: number) =>
-    lastActiveDay === null ? 0 : Math.max(0, day - lastActiveDay - 1);
+    lastActiveDay === null ? 0 : Math.max(0, day - Math.max(lastActiveDay, startDay) - 1);
 
   function dropBuildings(day: number) {
     const due = Math.max(0, daysAwayOn(day) - SAFE_DAYS_AWAY) * LOST_PER_DAY;
@@ -76,6 +83,7 @@ export function cityAt(rows: readonly CityRow[], now: Date): City {
 
   const seen = new Set<string>();
   for (const row of [...rows].sort(compareRows)) {
+    if (row.source === "start") continue;
     const day = dayNumber(row.localDay);
     // A row can be a day ahead after flying west. Further ahead means a wrong
     // clock, so it waits for its day instead of counting as a long absence.

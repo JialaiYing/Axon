@@ -18,8 +18,8 @@ An earlier draft of this idea was dropped (`opinions.md`, `product-requirements.
 |---|---|---|---|
 | 0. Make the foundations safe | Done | 2026-12-23, `163e76c` | See "Notes for later phases" under Phase 0 |
 | 1. City rules | Done | 2026-12-23, `8b999b1` | See "Notes for later phases" under Phase 1 |
-| 2. Drawing the city | Done | 2026-12-23 | See "Notes for later phases" under Phase 2 |
-| 3. Saving and earning | Not started | | |
+| 2. Drawing the city | Done | 2026-12-23, `43d64b2` | See "Notes for later phases" under Phase 2 |
+| 3. Saving and earning | Done | 2026-12-23 | The owner signed in and 21 rows were saved to Supabase. A real second device hasn't been confirmed. See "Notes for later phases" under Phase 3 |
 | 4. City page and dashboard | Not started | | |
 | 5. Watching it build | Not started | | |
 | 6. Plan it, then build it | Not started | | |
@@ -67,7 +67,7 @@ Decided by the owner: the starter city, live building, streaks speeding things u
 ## How it's stored
 
 - **One saved row per reward, never edited or deleted.** Rows go in a new synced list, `axon:city:buildings`, in a new table, `city_buildings`. Rows hold: `id`, `source`, `subject`, `floors`, `streakBonus`, `earnedAt`, `localDay`, `updatedAt`.
-- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`, `partial:<localDay>`. The same reward from two devices becomes one building.
+- **Fixed ids:** `focus:<sessionId>`, `task:<objectiveId>`, `event:<objectiveId>`, `flashcards:<localDay>`, `streak:<localDay>`, `partial:<localDay>`, `start`. The same reward from two devices becomes one building.
 - **Why not work it out from existing tasks?** Finished tasks are permanently deleted after a while in the recycle bin, which would take their buildings with them.
 - **Losses are calculated, never saved.** One pure function, `cityAt(rows, now)`, replays the rows and returns standing buildings, lost buildings, days away and whether the lights are out. No scheduled server job, and no device can delete another's city.
 - **Starters aren't saved either.** They are constants, so there's no signup step that can fail.
@@ -133,19 +133,31 @@ Built on sample data, before anything is saved, so the look can be approved chea
 
 ## Phase 3: Saving and earning
 
-- [ ] Add `city_buildings` to `supabase/schema.sql`, including its primary key and access-rule lists
-- [ ] **(Owner)** Run the updated schema in Supabase **before** deploying. A missing table makes sync stop with an error
-- [ ] Add it **last** in `src/lib/sync/collections.ts`, so a problem there can't block other data
-- [ ] Make `pullArray` fetch in pages. Supabase returns 1,000 rows per request by default, and rows missing from a pull are treated as deleted
-- [ ] `src/lib/city/store.ts`: `awardBuilding()`, does nothing if the id exists, and announces new ones (same pattern as `xp-events.ts`)
-- [ ] `src/hooks/use-city.ts`: reads rows, returns `cityAt()`
-- [ ] Save a `partial` row where stopped sessions are logged (`pomodoro/page.tsx` twice, `calendar-page.tsx`)
-- [ ] Award from focus sessions (`use-pomodoro-sessions.ts`) and tasks (next to each `awardObjectiveCompletionXp` call in `use-objectives.ts`)
-- [ ] Add "Mark done" to the calendar event popover, and award calendar-only events. Today they can only be finished through the edit form
-- [ ] Award finished flashcard sessions, both Study and Test
-- [ ] Existing users: after the first sync, create buildings from past sessions and finished tasks, without animation. Days before launch never count as time away. `cityAt` doesn't handle this yet: gaps between old rows would count as absences
+- [x] Add `city_buildings` to `supabase/schema.sql`, including its primary key and access-rule lists
+- [x] **(Owner)** Run the updated schema in Supabase **before** deploying. A missing table makes sync stop with an error. Done by the owner on 2026-12-23; the table answers requests
+- [x] Add it **last** in `src/lib/sync/collections.ts`, so a problem there can't block other data
+- [x] Make `pullArray` fetch in pages. Supabase returns 1,000 rows per request by default, and rows missing from a pull are treated as deleted
+- [x] `src/lib/city/store.ts`: `awardBuilding()`, does nothing if the id exists, and announces new ones (same pattern as `xp-events.ts`)
+- [x] `src/hooks/use-city.ts`: reads rows, returns `cityAt()`
+- [x] Save a `partial` row where stopped sessions are logged (inside `logSession`, which every caller uses)
+- [x] Award from focus sessions (`use-pomodoro-sessions.ts`) and tasks (next to each `awardObjectiveCompletionXp` call in `use-objectives.ts`)
+- [x] Add "Mark done" to the calendar event popover, and award calendar-only events
+- [x] Award finished flashcard sessions, both Study and Test
+- [x] Existing users: after the first sync, create buildings from past sessions and finished tasks, without animation. Days before launch never count as time away
+- [x] Landmark on every 7th streak day, awarded with the finished focus session that reaches it
 
 **Done when:** each source adds exactly one building, and it appears on a second device.
+
+**Notes for later phases:**
+- `useCity()` returns `{ city, hydrated }`. Nothing shows it yet; that is Phase 4.
+- `subscribeCityAwards()` hears each new building with its saved row. Phase 5 can use it. Imported work, stopped sessions and other devices' buildings are not announced.
+- `city_buildings` is marked `appendOnly` in `collections.ts`: the first copy to reach the server is kept, and only rows the server lacks are sent.
+- `importPastWork()` runs after the first successful download, once per account. It also saves a `start` row, the day the city began. Time away is never counted before it.
+- Imported work gets no streak extras or landmarks. Tasks already permanently deleted can't be imported.
+- A task moved between the board and calendar-only still pays once.
+- "Mark done" shows for anything unfinished on the calendar, board tasks included.
+- Stopping a timer from the calendar's agenda discards its minutes (it did before this phase), so it doesn't mark the day as active either.
+- Checked with automated tests, including two simulated devices. The owner saw rows saved to the real Supabase after signing in. Not confirmed: a real second device, or "Mark done" and flashcards on the signed-in screens.
 
 ## Phase 4: City page and dashboard
 
